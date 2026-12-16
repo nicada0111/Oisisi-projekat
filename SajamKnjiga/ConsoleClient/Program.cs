@@ -1,4 +1,4 @@
-﻿using SajamKnjiga.ConsoleClient.Controllers;
+﻿using SajamKnjiga.ConsoleClient.ConsoleView;
 using SajamKnjiga.Core.DAO;
 using SajamKnjiga.Core.Utils;
 
@@ -16,7 +16,6 @@ public class Program
         DataContext context;
         try
         {
-            
             context = new DataContext();
         }
         catch (Exception ex)
@@ -25,7 +24,7 @@ public class Program
             return;
         }
 
-        ConsoleController controller = new ConsoleController(context);
-        controller.Pokreni();
+        GlavniMeniConsoleView glavniMeni = new GlavniMeniConsoleView(context);
+        glavniMeni.Pokreni();
     }
 }

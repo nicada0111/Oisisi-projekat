@@ -1,18 +1,18 @@
-using SajamKnjiga.ConsoleClient.ConsoleView;
 using SajamKnjiga.ConsoleClient.Utils;
 using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Services;
 using SajamKnjiga.Core.Utils;
 
-namespace SajamKnjiga.ConsoleClient.Controllers;
+namespace SajamKnjiga.ConsoleClient.ConsoleView;
 
-public class PosetilacController
+
+public class PosetilacConsoleView
 {
     private readonly PosetilacService _posetilacService;
     private readonly AdresaConsoleView _adresaConsoleView;
     private readonly KnjigaConsoleView _knjigaConsoleView;
 
-    public PosetilacController(PosetilacService posetilacService, AdresaConsoleView adresaConsoleView,
+    public PosetilacConsoleView(PosetilacService posetilacService, AdresaConsoleView adresaConsoleView,
         KnjigaConsoleView knjigaConsoleView)
     {
         _posetilacService = posetilacService;
@@ -56,6 +56,9 @@ public class PosetilacController
             Unos.Pauza();
         }
     }
+
+    
+
     public void PrikaziSve()
     {
         Unos.Naslov("Svi posetioci");
@@ -105,6 +108,7 @@ public class PosetilacController
         TabelaIspis.IspisiListu("Lista želja", posetilac.ListaZelja.Select(k => k.ToString()).ToList());
     }
 
+    
     private void Dodaj()
     {
         Unos.Naslov("Dodavanje posetioca");
@@ -113,6 +117,7 @@ public class PosetilacController
         Unos.Uspeh($"Posetilac je dodat (ID {posetilac.Id}).");
     }
 
+    
     private Posetilac UnesiPodatke(Posetilac? trenutni)
     {
         Posetilac posetilac = new Posetilac
@@ -147,6 +152,7 @@ public class PosetilacController
         return posetilac;
     }
 
+    
     private List<int> UnesiListuZelja(int posetilacId, List<int>? trenutna)
     {
         List<int> kupljene = _posetilacService.GetKupljeneKnjigeIds(posetilacId);
@@ -163,6 +169,7 @@ public class PosetilacController
         }
     }
 
+   
     private void Izmeni()
     {
         Posetilac? posetilac = Izaberi("izmenu");
@@ -177,6 +184,8 @@ public class PosetilacController
         _posetilacService.Izmeni(izmenjen);
         Unos.Uspeh("Izmene su sačuvane.");
     }
+
+    
 
     private void Obrisi()
     {
@@ -202,6 +211,9 @@ public class PosetilacController
         _posetilacService.Obrisi(posetilac.Id);
         Unos.Uspeh("Obrisano.");
     }
+
+    
+
     private static string OpisStatusa(StatusPosetioca status)
     {
         return status == StatusPosetioca.V ? "V (VIP)" : "R (redovan)";
