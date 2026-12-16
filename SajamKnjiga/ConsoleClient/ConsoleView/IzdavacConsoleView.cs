@@ -1,19 +1,18 @@
 using SajamKnjiga.ConsoleClient.Utils;
 using SajamKnjiga.Core.Models;
-using SajamKnjiga.Core.Services;
+using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.ConsoleClient.ConsoleView;
 
-
 public class IzdavacConsoleView
 {
-    private readonly IzdavacService _izdavacService;
+    private readonly IzdavacController _izdavacController;
     private readonly AutorConsoleView _autorConsoleView;
 
-    public IzdavacConsoleView(IzdavacService izdavacService, AutorConsoleView autorConsoleView)
+    public IzdavacConsoleView(IzdavacController izdavacController, AutorConsoleView autorConsoleView)
     {
-        _izdavacService = izdavacService;
+        _izdavacController = izdavacController;
         _autorConsoleView = autorConsoleView;
     }
 
@@ -54,13 +53,12 @@ public class IzdavacConsoleView
         }
     }
 
-    
 
     public void PrikaziSve()
     {
         Unos.Naslov("Svi izdavači");
         string[] zaglavlja = { "ID", "Šifra", "Naziv", "Šef izdavača", "Br. knjiga", "Br. autora" };
-        List<string[]> redovi = _izdavacService.GetAll()
+        List<string[]> redovi = _izdavacController.GetAll()
             .Select(i => new[]
             {
                 i.Id.ToString(),
@@ -93,13 +91,12 @@ public class IzdavacConsoleView
         TabelaIspis.IspisiListu("Knjige", izdavac.Knjige.Select(k => k.ToString()).ToList());
     }
 
-    
 
     private void Dodaj()
     {
         Unos.Naslov("Dodavanje izdavača");
         Izdavac izdavac = UnesiPodatke(null);
-        _izdavacService.Dodaj(izdavac);
+        _izdavacController.Dodaj(izdavac);
         Unos.Uspeh($"Izdavač je dodat (ID {izdavac.Id}).");
     }
 
@@ -111,7 +108,7 @@ public class IzdavacConsoleView
         while (true)
         {
             izdavac.Sifra = Unos.Tekst("Šifra", trenutni?.Sifra).ToUpper();
-            if (!_izdavacService.JeSifraZauzeta(izdavac.Sifra, izdavac.Id))
+            if (!_izdavacController.JeSifraZauzeta(izdavac.Sifra, izdavac.Id))
             {
                 break;
             }
@@ -123,7 +120,6 @@ public class IzdavacConsoleView
         return izdavac;
     }
 
-    
     private int IzaberiSefa(Izdavac? trenutni)
     {
         if (trenutni != null)
@@ -151,7 +147,6 @@ public class IzdavacConsoleView
         }
     }
 
-    
 
     private void Izmeni()
     {
@@ -164,11 +159,10 @@ public class IzdavacConsoleView
         Unos.Naslov($"Izmena izdavača: {izdavac}");
         Console.WriteLine("(Enter zadržava trenutnu vrednost prikazanu u zagradama)");
         Izdavac izmenjen = UnesiPodatke(izdavac);
-        _izdavacService.Izmeni(izmenjen);
+        _izdavacController.Izmeni(izmenjen);
         Unos.Uspeh("Izmene su sačuvane.");
     }
 
-    
 
     private void Obrisi()
     {
@@ -178,7 +172,7 @@ public class IzdavacConsoleView
             return;
         }
 
-        List<string> posledice = _izdavacService.GetPosledicaBrisanja(izdavac.Id);
+        List<string> posledice = _izdavacController.GetPosledicaBrisanja(izdavac.Id);
         if (posledice.Count > 0)
         {
             Console.WriteLine("Pažnja:");
@@ -191,11 +185,10 @@ public class IzdavacConsoleView
             return;
         }
 
-        _izdavacService.Obrisi(izdavac.Id);
+        _izdavacController.Obrisi(izdavac.Id);
         Unos.Uspeh("Obrisano.");
     }
 
-    
 
     private Izdavac? Izaberi(string akcija)
     {
@@ -206,7 +199,7 @@ public class IzdavacConsoleView
             return null;
         }
 
-        Izdavac? izdavac = _izdavacService.GetById(id);
+        Izdavac? izdavac = _izdavacController.GetById(id);
         if (izdavac == null)
         {
             Unos.Greska($"Izdavač sa ID-jem {id} ne postoji.");
