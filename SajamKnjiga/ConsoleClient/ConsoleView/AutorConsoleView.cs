@@ -1,18 +1,18 @@
 using SajamKnjiga.ConsoleClient.Utils;
 using SajamKnjiga.Core.Models;
-using SajamKnjiga.Core.Services;
+using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.ConsoleClient.ConsoleView;
 
 public class AutorConsoleView
 {
-    private readonly AutorService _autorService;
+    private readonly AutorController _autorController;
     private readonly AdresaConsoleView _adresaConsoleView;
 
-    public AutorConsoleView(AutorService autorService, AdresaConsoleView adresaConsoleView)
+    public AutorConsoleView(AutorController autorController, AdresaConsoleView adresaConsoleView)
     {
-        _autorService = autorService;
+        _autorController = autorController;
         _adresaConsoleView = adresaConsoleView;
     }
 
@@ -56,7 +56,7 @@ public class AutorConsoleView
     {
         Unos.Naslov("Svi autori");
         string[] zaglavlja = { "ID", "Ime", "Prezime", "Broj LK", "Datum rođenja", "E-mail", "God. iskustva" };
-        List<string[]> redovi = _autorService.GetAll()
+        List<string[]> redovi = _autorController.GetAll()
             .Select(a => new[]
             {
                 a.Id.ToString(),
@@ -97,10 +97,9 @@ public class AutorConsoleView
     {
         Unos.Naslov("Dodavanje autora");
         Autor autor = UnesiPodatke(null);
-        _autorService.Dodaj(autor);
+        _autorController.Dodaj(autor);
         Unos.Uspeh($"Autor je dodat (ID {autor.Id}).");
     }
-
     private Autor UnesiPodatke(Autor? trenutni)
     {
         Autor autor = new Autor
@@ -117,7 +116,7 @@ public class AutorConsoleView
         {
             autor.BrojLicneKarte = Unos.TekstPoFormatu("Broj lične karte", Validacija.BrojLicneKarteRegex,
                 Validacija.BrojLicneKarteOpis, trenutni?.BrojLicneKarte);
-            if (!_autorService.JeBrojLicneKarteZauzet(autor.BrojLicneKarte, autor.Id))
+            if (!_autorController.JeBrojLicneKarteZauzet(autor.BrojLicneKarte, autor.Id))
             {
                 break;
             }
@@ -141,7 +140,7 @@ public class AutorConsoleView
                 continue;
             }
 
-            List<int> nepostojeci = ids.Where(id => _autorService.GetById(id) == null).ToList();
+            List<int> nepostojeci = ids.Where(id => _autorController.GetById(id) == null).ToList();
             if (nepostojeci.Count > 0)
             {
                 Unos.Greska($"Ne postoje autori sa ID-jem: {string.Join(", ", nepostojeci)}");
@@ -162,7 +161,7 @@ public class AutorConsoleView
         Unos.Naslov($"Izmena autora: {autor.ImePrezime}");
         Console.WriteLine("(Enter zadržava trenutnu vrednost prikazanu u zagradama)");
         Autor izmenjen = UnesiPodatke(autor);
-        _autorService.Izmeni(izmenjen);
+        _autorController.Izmeni(izmenjen);
         Unos.Uspeh("Izmene su sačuvane.");
     }
 
@@ -174,7 +173,7 @@ public class AutorConsoleView
             return;
         }
 
-        List<string> posledice = _autorService.GetPosledicaBrisanja(autor.Id);
+        List<string> posledice = _autorController.GetPosledicaBrisanja(autor.Id);
         if (posledice.Count > 0)
         {
             Console.WriteLine("Pažnja:");
@@ -187,7 +186,7 @@ public class AutorConsoleView
             return;
         }
 
-        _autorService.Obrisi(autor.Id);
+        _autorController.Obrisi(autor.Id);
         Unos.Uspeh("Obrisano.");
     }
 
@@ -200,7 +199,7 @@ public class AutorConsoleView
             return null;
         }
 
-        Autor? autor = _autorService.GetById(id);
+        Autor? autor = _autorController.GetById(id);
         if (autor == null)
         {
             Unos.Greska($"Autor sa ID-jem {id} ne postoji.");

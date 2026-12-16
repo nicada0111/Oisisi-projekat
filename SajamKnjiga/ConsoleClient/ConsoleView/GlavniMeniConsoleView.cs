@@ -1,9 +1,9 @@
 using SajamKnjiga.ConsoleClient.Utils;
+using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.DAO;
 using SajamKnjiga.Core.Services;
 
 namespace SajamKnjiga.ConsoleClient.ConsoleView;
-
 
 public class GlavniMeniConsoleView
 {
@@ -19,20 +19,18 @@ public class GlavniMeniConsoleView
     public GlavniMeniConsoleView(DataContext context)
     {
         _context = context;
-
-        
-        AdresaService adresaService = new AdresaService(context);
-        AutorService autorService = new AutorService(context);
-        KnjigaService knjigaService = new KnjigaService(context);
         PosetilacService posetilacService = new PosetilacService(context);
         KupovinaService kupovinaService = new KupovinaService(context);
         IzdavacService izdavacService = new IzdavacService(context);
 
-        
-        _adresaConsoleView = new AdresaConsoleView(adresaService);
-        _autorConsoleView = new AutorConsoleView(autorService, _adresaConsoleView);
+        AdresaController adresaController = new AdresaController(context);
+        AutorController autorController = new AutorController(context);
+        KnjigaController knjigaController = new KnjigaController(context);
+
+        _adresaConsoleView = new AdresaConsoleView(adresaController);
+        _autorConsoleView = new AutorConsoleView(autorController, _adresaConsoleView);
         _izdavacConsoleView = new IzdavacConsoleView(izdavacService, _autorConsoleView);
-        _knjigaConsoleView = new KnjigaConsoleView(knjigaService, izdavacService, _autorConsoleView);
+        _knjigaConsoleView = new KnjigaConsoleView(knjigaController, _autorConsoleView);
         _posetilacConsoleView = new PosetilacConsoleView(posetilacService, _adresaConsoleView, _knjigaConsoleView);
         _kupovinaConsoleView = new KupovinaConsoleView(kupovinaService, _posetilacConsoleView, _knjigaConsoleView);
     }

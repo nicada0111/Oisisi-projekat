@@ -1,17 +1,16 @@
 using SajamKnjiga.ConsoleClient.Utils;
 using SajamKnjiga.Core.Models;
-using SajamKnjiga.Core.Services;
+using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.ConsoleClient.ConsoleView;
-
 public class AdresaConsoleView
 {
-    private readonly AdresaService _adresaService;
+    private readonly AdresaController _adresaController;
 
-    public AdresaConsoleView(AdresaService adresaService)
+    public AdresaConsoleView(AdresaController adresaController)
     {
-        _adresaService = adresaService;
+        _adresaController = adresaController;
     }
 
     public void Pokreni()
@@ -55,7 +54,7 @@ public class AdresaConsoleView
     {
         Unos.Naslov("Sve adrese");
         string[] zaglavlja = { "ID", "Ulica", "Broj", "Grad", "Država" };
-        List<string[]> redovi = _adresaService.GetAll()
+        List<string[]> redovi = _adresaController.GetAll()
             .Select(a => new[] { a.Id.ToString(), a.Ulica, a.Broj, a.Grad, a.Drzava })
             .ToList();
         TabelaIspis.Ispisi(zaglavlja, redovi);
@@ -77,14 +76,14 @@ public class AdresaConsoleView
             ("Grad", adresa.Grad),
             ("Država", adresa.Drzava)
         });
-        TabelaIspis.IspisiListu("Na ovoj adresi žive", _adresaService.GetStanari(adresa.Id));
+        TabelaIspis.IspisiListu("Na ovoj adresi žive", _adresaController.GetStanari(adresa.Id));
     }
 
     private void Dodaj()
     {
         Unos.Naslov("Dodavanje adrese");
         Adresa adresa = UnesiPodatke(null);
-        _adresaService.Dodaj(adresa);
+        _adresaController.Dodaj(adresa);
         Unos.Uspeh($"Adresa je dodata (ID {adresa.Id}).");
     }
 
@@ -92,7 +91,7 @@ public class AdresaConsoleView
     {
         if (trenutnaAdresaId.HasValue)
         {
-            Adresa? trenutna = _adresaService.GetById(trenutnaAdresaId.Value);
+            Adresa? trenutna = _adresaController.GetById(trenutnaAdresaId.Value);
             Console.WriteLine($"Trenutna adresa: {trenutna?.ToString() ?? "-"}");
             if (trenutna != null && !Unos.Potvrda("Da li želite da promenite adresu?"))
             {
@@ -100,7 +99,7 @@ public class AdresaConsoleView
             }
         }
 
-        int nacin = _adresaService.GetAll().Count == 0
+        int nacin = _adresaController.GetAll().Count == 0
             ? 2
             : Unos.CeoBroj("Adresa: 1 - izaberi postojeću, 2 - unesi novu", 1, 2);
 
@@ -110,7 +109,7 @@ public class AdresaConsoleView
             {
                 PrikaziSve();
                 int id = Unos.CeoBroj("Unesite ID adrese", 1, int.MaxValue);
-                if (_adresaService.GetById(id) != null)
+                if (_adresaController.GetById(id) != null)
                 {
                     return id;
                 }
@@ -120,10 +119,11 @@ public class AdresaConsoleView
 
         Console.WriteLine("Unos nove adrese:");
         Adresa nova = UnesiPodatke(null);
-        _adresaService.Dodaj(nova);
+        _adresaController.Dodaj(nova);
         Unos.Uspeh($"Nova adresa je dodata (ID {nova.Id}).");
         return nova.Id;
     }
+
     private static Adresa UnesiPodatke(Adresa? trenutna)
     {
         return new Adresa
@@ -135,6 +135,7 @@ public class AdresaConsoleView
             Drzava = Unos.Tekst("  Država", trenutna?.Drzava)
         };
     }
+
     private void Izmeni()
     {
         Adresa? adresa = Izaberi("izmenu");
@@ -144,16 +145,17 @@ public class AdresaConsoleView
         }
 
         Unos.Naslov($"Izmena adrese: {adresa}");
-        int brojStanara = _adresaService.GetStanari(adresa.Id).Count;
+        int brojStanara = _adresaController.GetStanari(adresa.Id).Count;
         if (brojStanara > 0)
         {
             Console.WriteLine($"Napomena: izmena važi za sve koji žive na ovoj adresi ({brojStanara}).");
         }
         Console.WriteLine("(Enter zadržava trenutnu vrednost prikazanu u zagradama)");
         Adresa izmenjena = UnesiPodatke(adresa);
-        _adresaService.Izmeni(izmenjena);
+        _adresaController.Izmeni(izmenjena);
         Unos.Uspeh("Izmene su sačuvane.");
     }
+
     private void Obrisi()
     {
         Adresa? adresa = Izaberi("brisanje");
@@ -168,7 +170,7 @@ public class AdresaConsoleView
             return;
         }
 
-        _adresaService.Obrisi(adresa.Id);
+        _adresaController.Obrisi(adresa.Id);
         Unos.Uspeh("Obrisano.");
     }
 
@@ -181,7 +183,7 @@ public class AdresaConsoleView
             return null;
         }
 
-        Adresa? adresa = _adresaService.GetById(id);
+        Adresa? adresa = _adresaController.GetById(id);
         if (adresa == null)
         {
             Unos.Greska($"Adresa sa ID-jem {id} ne postoji.");
