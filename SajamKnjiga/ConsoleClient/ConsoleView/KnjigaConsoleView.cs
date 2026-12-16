@@ -3,20 +3,20 @@ using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Services;
 using SajamKnjiga.Core.Utils;
 
-namespace SajamKnjiga.ConsoleClient.Controllers;
+namespace SajamKnjiga.ConsoleClient.ConsoleView;
 
-public class KnjigaController
+public class KnjigaConsoleView
 {
     private readonly KnjigaService _knjigaService;
     private readonly IzdavacService _izdavacService;
-    private readonly AutorController _autorController;
+    private readonly AutorConsoleView _autorConsoleView;
 
-    public KnjigaController(KnjigaService knjigaService, IzdavacService izdavacService,
-        AutorController autorController)
+    public KnjigaConsoleView(KnjigaService knjigaService, IzdavacService izdavacService,
+        AutorConsoleView autorConsoleView)
     {
         _knjigaService = knjigaService;
         _izdavacService = izdavacService;
-        _autorController = autorController;
+        _autorConsoleView = autorConsoleView;
     }
 
     public void Pokreni()
@@ -55,6 +55,7 @@ public class KnjigaController
             Unos.Pauza();
         }
     }
+
     public void PrikaziSve()
     {
         Unos.Naslov("Sve knjige");
@@ -98,6 +99,7 @@ public class KnjigaController
         TabelaIspis.IspisiListu("Kupili su je", knjiga.Kupci.Select(p => p.ToString()).ToList());
         TabelaIspis.IspisiListu("Na listi želja", knjiga.PosetiociListaZelja.Select(p => p.ToString()).ToList());
     }
+
     private void Dodaj()
     {
         Unos.Naslov("Dodavanje knjige");
@@ -105,6 +107,7 @@ public class KnjigaController
         _knjigaService.Dodaj(knjiga);
         Unos.Uspeh($"Knjiga je dodata (ID {knjiga.Id}).");
     }
+
     private Knjiga UnesiPodatke(Knjiga? trenutna)
     {
         Knjiga knjiga = new Knjiga { Id = trenutna?.Id ?? 0 };
@@ -127,7 +130,7 @@ public class KnjigaController
         knjiga.BrojStrana = Unos.CeoBroj("Broj strana", 1, 10_000, trenutna?.BrojStrana);
 
         Console.WriteLine("Izbor autora knjige:");
-        knjiga.AutoriIds = _autorController.IzaberiAutore(trenutna?.AutoriIds);
+        knjiga.AutoriIds = _autorConsoleView.IzaberiAutore(trenutna?.AutoriIds);
         knjiga.IzdavacId = IzaberiIzdavaca(trenutna?.IzdavacId);
         return knjiga;
     }
@@ -205,6 +208,7 @@ public class KnjigaController
         _knjigaService.Obrisi(knjiga.Id);
         Unos.Uspeh("Obrisano.");
     }
+
     public Knjiga? Izaberi(string akcija)
     {
         PrikaziSve();

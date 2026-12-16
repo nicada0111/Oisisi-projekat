@@ -3,13 +3,13 @@ using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Services;
 using SajamKnjiga.Core.Utils;
 
-namespace SajamKnjiga.ConsoleClient.Controllers;
+namespace SajamKnjiga.ConsoleClient.ConsoleView;
 
-public class AdresaController
+public class AdresaConsoleView
 {
     private readonly AdresaService _adresaService;
 
-    public AdresaController(AdresaService adresaService)
+    public AdresaConsoleView(AdresaService adresaService)
     {
         _adresaService = adresaService;
     }
@@ -79,6 +79,7 @@ public class AdresaController
         });
         TabelaIspis.IspisiListu("Na ovoj adresi žive", _adresaService.GetStanari(adresa.Id));
     }
+
     private void Dodaj()
     {
         Unos.Naslov("Dodavanje adrese");
@@ -86,6 +87,7 @@ public class AdresaController
         _adresaService.Dodaj(adresa);
         Unos.Uspeh($"Adresa je dodata (ID {adresa.Id}).");
     }
+
     public int UnesiAdresu(int? trenutnaAdresaId = null)
     {
         if (trenutnaAdresaId.HasValue)
@@ -122,7 +124,6 @@ public class AdresaController
         Unos.Uspeh($"Nova adresa je dodata (ID {nova.Id}).");
         return nova.Id;
     }
-
     private static Adresa UnesiPodatke(Adresa? trenutna)
     {
         return new Adresa

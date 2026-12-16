@@ -3,17 +3,17 @@ using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Services;
 using SajamKnjiga.Core.Utils;
 
-namespace SajamKnjiga.ConsoleClient.Controllers;
+namespace SajamKnjiga.ConsoleClient.ConsoleView;
 
-public class AutorController
+public class AutorConsoleView
 {
     private readonly AutorService _autorService;
-    private readonly AdresaController _adresaController;
+    private readonly AdresaConsoleView _adresaConsoleView;
 
-    public AutorController(AutorService autorService, AdresaController adresaController)
+    public AutorConsoleView(AutorService autorService, AdresaConsoleView adresaConsoleView)
     {
         _autorService = autorService;
-        _adresaController = adresaController;
+        _adresaConsoleView = adresaConsoleView;
     }
 
     public void Pokreni()
@@ -52,7 +52,6 @@ public class AutorController
             Unos.Pauza();
         }
     }
-
     public void PrikaziSve()
     {
         Unos.Naslov("Svi autori");
@@ -94,7 +93,6 @@ public class AutorController
         });
         TabelaIspis.IspisiListu("Knjige", autor.Knjige.Select(k => k.ToString()).ToList());
     }
-
     private void Dodaj()
     {
         Unos.Naslov("Dodavanje autora");
@@ -127,7 +125,7 @@ public class AutorController
         }
 
         autor.GodineIskustva = Unos.CeoBroj("Godine iskustva", 0, 80, trenutni?.GodineIskustva);
-        autor.AdresaId = _adresaController.UnesiAdresu(trenutni?.AdresaId);
+        autor.AdresaId = _adresaConsoleView.UnesiAdresu(trenutni?.AdresaId);
         return autor;
     }
 
@@ -152,6 +150,7 @@ public class AutorController
             return ids;
         }
     }
+
     private void Izmeni()
     {
         Autor? autor = Izaberi("izmenu");
@@ -166,6 +165,7 @@ public class AutorController
         _autorService.Izmeni(izmenjen);
         Unos.Uspeh("Izmene su sačuvane.");
     }
+
     private void Obrisi()
     {
         Autor? autor = Izaberi("brisanje");
