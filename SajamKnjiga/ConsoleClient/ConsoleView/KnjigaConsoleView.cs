@@ -1,21 +1,18 @@
 using SajamKnjiga.ConsoleClient.Utils;
 using SajamKnjiga.Core.Models;
-using SajamKnjiga.Core.Services;
+using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.ConsoleClient.ConsoleView;
 
 public class KnjigaConsoleView
 {
-    private readonly KnjigaService _knjigaService;
-    private readonly IzdavacService _izdavacService;
+    private readonly KnjigaController _knjigaController;
     private readonly AutorConsoleView _autorConsoleView;
 
-    public KnjigaConsoleView(KnjigaService knjigaService, IzdavacService izdavacService,
-        AutorConsoleView autorConsoleView)
+    public KnjigaConsoleView(KnjigaController knjigaController, AutorConsoleView autorConsoleView)
     {
-        _knjigaService = knjigaService;
-        _izdavacService = izdavacService;
+        _knjigaController = knjigaController;
         _autorConsoleView = autorConsoleView;
     }
 
@@ -60,7 +57,7 @@ public class KnjigaConsoleView
     {
         Unos.Naslov("Sve knjige");
         string[] zaglavlja = { "ID", "ISBN", "Naziv", "Cena", "Godina", "Žanr", "Autori", "Izdavač" };
-        List<string[]> redovi = _knjigaService.GetAll()
+        List<string[]> redovi = _knjigaController.GetAll()
             .Select(k => new[]
             {
                 k.Id.ToString(),
@@ -104,10 +101,9 @@ public class KnjigaConsoleView
     {
         Unos.Naslov("Dodavanje knjige");
         Knjiga knjiga = UnesiPodatke(null);
-        _knjigaService.Dodaj(knjiga);
+        _knjigaController.Dodaj(knjiga);
         Unos.Uspeh($"Knjiga je dodata (ID {knjiga.Id}).");
     }
-
     private Knjiga UnesiPodatke(Knjiga? trenutna)
     {
         Knjiga knjiga = new Knjiga { Id = trenutna?.Id ?? 0 };
@@ -115,7 +111,7 @@ public class KnjigaConsoleView
         while (true)
         {
             knjiga.Isbn = Unos.TekstPoFormatu("ISBN", Validacija.IsbnRegex, Validacija.IsbnOpis, trenutna?.Isbn);
-            if (!_knjigaService.JeIsbnZauzet(knjiga.Isbn, knjiga.Id))
+            if (!_knjigaController.JeIsbnZauzet(knjiga.Isbn, knjiga.Id))
             {
                 break;
             }
@@ -124,7 +120,7 @@ public class KnjigaConsoleView
 
         knjiga.Naziv = Unos.Tekst("Naziv", trenutna?.Naziv);
         knjiga.Zanr = Unos.Tekst("Žanr", trenutna?.Zanr);
-        knjiga.GodinaIzdanja = Unos.CeoBroj("Godina izdanja", KnjigaService.MinGodinaIzdanja, DateTime.Today.Year,
+        knjiga.GodinaIzdanja = Unos.CeoBroj("Godina izdanja", KnjigaController.MinGodinaIzdanja, DateTime.Today.Year,
             trenutna?.GodinaIzdanja);
         knjiga.Cena = Unos.Decimalni("Cena", 0.01m, 1_000_000m, trenutna?.Cena);
         knjiga.BrojStrana = Unos.CeoBroj("Broj strana", 1, 10_000, trenutna?.BrojStrana);
@@ -138,7 +134,8 @@ public class KnjigaConsoleView
     private int IzaberiIzdavaca(int? trenutniId)
     {
         Console.WriteLine("Izdavači:");
-        foreach (Izdavac izdavac in _izdavacService.GetAll())
+        List<Izdavac> izdavaci = _knjigaController.GetIzdavaci();
+        foreach (Izdavac izdavac in izdavaci)
         {
             Console.WriteLine($"  {izdavac.Id} - {izdavac}");
         }
@@ -146,7 +143,7 @@ public class KnjigaConsoleView
         while (true)
         {
             int id = Unos.CeoBroj("ID izdavača (0 = bez izdavača)", 0, int.MaxValue, trenutniId);
-            if (id == 0 || _izdavacService.GetById(id) != null)
+            if (id == 0 || izdavaci.Any(i => i.Id == id))
             {
                 return id;
             }
@@ -160,7 +157,7 @@ public class KnjigaConsoleView
         {
             PrikaziSve();
             List<int> ids = Unos.ListaId(poruka, trenutne);
-            List<int> nepostojece = ids.Where(id => _knjigaService.GetById(id) == null).ToList();
+            List<int> nepostojece = ids.Where(id => _knjigaController.GetById(id) == null).ToList();
             if (nepostojece.Count == 0)
             {
                 return ids;
@@ -180,7 +177,7 @@ public class KnjigaConsoleView
         Unos.Naslov($"Izmena knjige: {knjiga.Naziv}");
         Console.WriteLine("(Enter zadržava trenutnu vrednost prikazanu u zagradama)");
         Knjiga izmenjena = UnesiPodatke(knjiga);
-        _knjigaService.Izmeni(izmenjena);
+        _knjigaController.Izmeni(izmenjena);
         Unos.Uspeh("Izmene su sačuvane.");
     }
 
@@ -192,7 +189,7 @@ public class KnjigaConsoleView
             return;
         }
 
-        List<string> posledice = _knjigaService.GetPosledicaBrisanja(knjiga.Id);
+        List<string> posledice = _knjigaController.GetPosledicaBrisanja(knjiga.Id);
         if (posledice.Count > 0)
         {
             Console.WriteLine("Pažnja:");
@@ -205,7 +202,7 @@ public class KnjigaConsoleView
             return;
         }
 
-        _knjigaService.Obrisi(knjiga.Id);
+        _knjigaController.Obrisi(knjiga.Id);
         Unos.Uspeh("Obrisano.");
     }
 
@@ -218,7 +215,7 @@ public class KnjigaConsoleView
             return null;
         }
 
-        Knjiga? knjiga = _knjigaService.GetById(id);
+        Knjiga? knjiga = _knjigaController.GetById(id);
         if (knjiga == null)
         {
             Unos.Greska($"Knjiga sa ID-jem {id} ne postoji.");
