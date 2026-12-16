@@ -2,42 +2,35 @@ namespace SajamKnjiga.Core.Utils;
 
 public static class DataPaths
 {
-    private const string SolutionFileName = "SajamKnjiga.sln";
-    private const string DataFolderName = "Data";
-
-    private static string? _dataFolder;
-
-    public static string DataFolder
-    {
-        get
-        {
-            if (_dataFolder == null)
-            {
-                _dataFolder = PronadjiDataFolder();
-                Directory.CreateDirectory(_dataFolder);
-            }
-            return _dataFolder;
-        }
-    }
+    private const string NazivFolderaPodataka = "Data";
+    private static readonly Lazy<string> _folderPodataka = new Lazy<string>(OdrediFolderPodataka);
+    public static string DataFolder => _folderPodataka.Value;
 
     public static string GetFilePath(string fileName)
     {
         return DataFolder + Path.DirectorySeparatorChar + fileName;
     }
 
-    private static string PronadjiDataFolder()
+    private static string OdrediFolderPodataka()
     {
-        DirectoryInfo? dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null)
-        {
-            if (File.Exists(dir.FullName + Path.DirectorySeparatorChar + SolutionFileName))
-            {
-                return dir.FullName + Path.DirectorySeparatorChar + DataFolderName;
-            }
-            dir = dir.Parent;
-        }
+        DirectoryInfo pocetni = new DirectoryInfo(AppContext.BaseDirectory);
+        string koren = NadjiKorenResenja(pocetni)
+                       ?? AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
 
-        return AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar)
-               + Path.DirectorySeparatorChar + DataFolderName;
+        string folder = koren + Path.DirectorySeparatorChar + NazivFolderaPodataka;
+        Directory.CreateDirectory(folder);
+        return folder;
+    }
+    private static string? NadjiKorenResenja(DirectoryInfo? folder)
+    {
+        if (folder == null)
+        {
+            return null;
+        }
+        if (folder.GetFiles("*.sln").Length > 0)
+        {
+            return folder.FullName;
+        }
+        return NadjiKorenResenja(folder.Parent);
     }
 }

@@ -1,4 +1,5 @@
 using SajamKnjiga.Core.Interfaces;
+using SajamKnjiga.Core.Observer;
 using SajamKnjiga.Core.Serialization;
 using SajamKnjiga.Core.Utils;
 
@@ -9,6 +10,8 @@ public class GenericDAO<T> : IDao<T> where T : class, IEntitet, ISerializable, n
     private readonly string _filePath;
     private readonly Serializer<T> _serializer = new Serializer<T>();
     protected readonly List<T> _entiteti;
+    private bool _promenjen;
+    public Subject Subject { get; } = new Subject();
 
     public GenericDAO(string fileName)
     {
@@ -59,10 +62,23 @@ public class GenericDAO<T> : IDao<T> where T : class, IEntitet, ISerializable, n
         Save();
         return true;
     }
-
     public void Save()
     {
         _serializer.ToCSV(_filePath, _entiteti);
+        _promenjen = true;
+    }
+    internal void SnimiDatoteku()
+    {
+        _serializer.ToCSV(_filePath, _entiteti);
+    }
+    public void ObavestiAkoJePromenjen()
+    {
+        if (!_promenjen)
+        {
+            return;
+        }
+        _promenjen = false;
+        Subject.NotifyObservers();
     }
 
     private int GenerisiId()
