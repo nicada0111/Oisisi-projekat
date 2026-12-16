@@ -40,9 +40,9 @@ public static class TabelaIspis
     public static void IspisiDetalje(List<(string Naziv, string Vrednost)> atributi)
     {
         int sirina = atributi.Max(a => a.Naziv.Length);
-        foreach ((string naziv, string vrednost) in atributi)
+        foreach (var atribut in atributi)
         {
-            Console.WriteLine($"  {naziv.PadRight(sirina)} : {vrednost}");
+            Console.WriteLine($"  {atribut.Naziv.PadRight(sirina)} : {atribut.Vrednost}");
         }
     }
 
