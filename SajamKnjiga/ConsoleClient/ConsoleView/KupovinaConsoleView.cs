@@ -1,21 +1,20 @@
 using SajamKnjiga.ConsoleClient.Utils;
 using SajamKnjiga.Core.Models;
-using SajamKnjiga.Core.Services;
+using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.ConsoleClient.ConsoleView;
 
-
 public class KupovinaConsoleView
 {
-    private readonly KupovinaService _kupovinaService;
+    private readonly KupovinaController _kupovinaController;
     private readonly PosetilacConsoleView _posetilacConsoleView;
     private readonly KnjigaConsoleView _knjigaConsoleView;
 
-    public KupovinaConsoleView(KupovinaService kupovinaService, PosetilacConsoleView posetilacConsoleView,
+    public KupovinaConsoleView(KupovinaController kupovinaController, PosetilacConsoleView posetilacConsoleView,
         KnjigaConsoleView knjigaConsoleView)
     {
-        _kupovinaService = kupovinaService;
+        _kupovinaController = kupovinaController;
         _posetilacConsoleView = posetilacConsoleView;
         _knjigaConsoleView = knjigaConsoleView;
     }
@@ -57,13 +56,12 @@ public class KupovinaConsoleView
         }
     }
 
-    
 
     public void PrikaziSve()
     {
         Unos.Naslov("Sve kupovine");
         string[] zaglavlja = { "ID", "Posetilac", "Knjiga", "Datum kupovine", "Ocena", "Komentar" };
-        List<string[]> redovi = _kupovinaService.GetAll()
+        List<string[]> redovi = _kupovinaController.GetAll()
             .Select(k => new[]
             {
                 k.Id.ToString(),
@@ -97,7 +95,6 @@ public class KupovinaConsoleView
         });
     }
 
-    
 
     private void Dodaj()
     {
@@ -123,11 +120,11 @@ public class KupovinaConsoleView
             Komentar = Unos.Tekst("Komentar (može ostati prazan)", obavezno: false)
         };
 
-        _kupovinaService.Dodaj(kupovina);
+        _kupovinaController.Dodaj(kupovina);
         Unos.Uspeh($"Kupovina je upisana (ID {kupovina.Id}).");
     }
 
-    
+
     private void Izmeni()
     {
         Kupovina? kupovina = Izaberi("izmenu");
@@ -149,11 +146,10 @@ public class KupovinaConsoleView
         string komentar = Unos.Tekst("Komentar ('-' briše komentar)", kupovina.Komentar, obavezno: false);
         izmenjena.Komentar = komentar == "-" ? string.Empty : komentar;
 
-        _kupovinaService.Izmeni(izmenjena);
+        _kupovinaController.Izmeni(izmenjena);
         Unos.Uspeh("Izmene su sačuvane.");
     }
 
-    
 
     private void Obrisi()
     {
@@ -163,7 +159,7 @@ public class KupovinaConsoleView
             return;
         }
 
-        List<string> posledice = _kupovinaService.GetPosledicaBrisanja(kupovina.Id);
+        List<string> posledice = _kupovinaController.GetPosledicaBrisanja(kupovina.Id);
         if (posledice.Count > 0)
         {
             Console.WriteLine("Pažnja:");
@@ -176,11 +172,10 @@ public class KupovinaConsoleView
             return;
         }
 
-        _kupovinaService.Obrisi(kupovina.Id);
+        _kupovinaController.Obrisi(kupovina.Id);
         Unos.Uspeh("Obrisano.");
     }
 
-    
 
     private Kupovina? Izaberi(string akcija)
     {
@@ -191,7 +186,7 @@ public class KupovinaConsoleView
             return null;
         }
 
-        Kupovina? kupovina = _kupovinaService.GetById(id);
+        Kupovina? kupovina = _kupovinaController.GetById(id);
         if (kupovina == null)
         {
             Unos.Greska($"Kupovina sa ID-jem {id} ne postoji.");

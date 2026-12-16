@@ -1,0 +1,111 @@
+using SajamKnjiga.Core.DAO;
+using SajamKnjiga.Core.Models;
+using SajamKnjiga.Core.Observer;
+using SajamKnjiga.Core.Services;
+
+namespace SajamKnjiga.Core.Controller;
+
+
+public class PosetilacController
+{
+    private readonly PosetilacService _posetilacService;
+    private readonly AdresaService _adresaService;
+    private readonly DataContext _context;
+
+    public PosetilacController(DataContext context)
+    {
+        _context = context;
+        _posetilacService = new PosetilacService(context);
+        _adresaService = new AdresaService(context);
+    }
+
+    public List<Posetilac> GetAll()
+    {
+        return _posetilacService.GetAll();
+    }
+
+    public Posetilac? GetById(int id)
+    {
+        return _posetilacService.GetById(id);
+    }
+
+    public bool JeBrojClanskeKarteZauzet(string brojClanskeKarte, int izuzmiId = 0)
+    {
+        return _posetilacService.JeBrojClanskeKarteZauzet(brojClanskeKarte, izuzmiId);
+    }
+
+    public List<int> GetKupljeneKnjigeIds(int posetilacId)
+    {
+        return _posetilacService.GetKupljeneKnjigeIds(posetilacId);
+    }
+
+
+    public Posetilac Dodaj(Posetilac posetilac)
+    {
+        return _posetilacService.Dodaj(posetilac);
+    }
+
+    
+    public Posetilac Dodaj(Posetilac posetilac, Adresa adresa)
+    {
+        _adresaService.Dodaj(adresa);
+        posetilac.AdresaId = adresa.Id;
+        try
+        {
+            return _posetilacService.Dodaj(posetilac);
+        }
+        catch
+        {
+            _adresaService.Obrisi(adresa.Id);
+            throw;
+        }
+    }
+
+
+    public void Izmeni(Posetilac posetilac)
+    {
+        _posetilacService.Izmeni(posetilac);
+    }
+
+    
+    public void Izmeni(Posetilac posetilac, Adresa adresa)
+    {
+        Adresa? stara = _adresaService.GetById(posetilac.AdresaId);
+        adresa.Id = posetilac.AdresaId;
+        _adresaService.Izmeni(adresa);
+        try
+        {
+            _posetilacService.Izmeni(posetilac);
+        }
+        catch
+        {
+            if (stara != null)
+            {
+                _adresaService.Izmeni(stara);
+            }
+            throw;
+        }
+    }
+
+
+    public List<string> GetPosledicaBrisanja(int id)
+    {
+        return _posetilacService.GetPosledicaBrisanja(id);
+    }
+
+    public void Obrisi(int id)
+    {
+        _posetilacService.Obrisi(id);
+    }
+
+
+    public void Subscribe(IObserver observer)
+    {
+        _context.Posetioci.Subject.Subscribe(observer);
+    }
+
+    public void Unsubscribe(IObserver observer)
+    {
+        _context.Posetioci.Subject.Unsubscribe(observer);
+    }
+}

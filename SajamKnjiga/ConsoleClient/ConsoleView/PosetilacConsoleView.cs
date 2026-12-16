@@ -1,21 +1,20 @@
 using SajamKnjiga.ConsoleClient.Utils;
 using SajamKnjiga.Core.Models;
-using SajamKnjiga.Core.Services;
+using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.ConsoleClient.ConsoleView;
 
-
 public class PosetilacConsoleView
 {
-    private readonly PosetilacService _posetilacService;
+    private readonly PosetilacController _posetilacController;
     private readonly AdresaConsoleView _adresaConsoleView;
     private readonly KnjigaConsoleView _knjigaConsoleView;
 
-    public PosetilacConsoleView(PosetilacService posetilacService, AdresaConsoleView adresaConsoleView,
+    public PosetilacConsoleView(PosetilacController posetilacController, AdresaConsoleView adresaConsoleView,
         KnjigaConsoleView knjigaConsoleView)
     {
-        _posetilacService = posetilacService;
+        _posetilacController = posetilacController;
         _adresaConsoleView = adresaConsoleView;
         _knjigaConsoleView = knjigaConsoleView;
     }
@@ -57,13 +56,12 @@ public class PosetilacConsoleView
         }
     }
 
-    
 
     public void PrikaziSve()
     {
         Unos.Naslov("Svi posetioci");
         string[] zaglavlja = { "ID", "Br. članske karte", "Ime", "Prezime", "Adresa", "Status", "God. članstva", "Prosečna ocena" };
-        List<string[]> redovi = _posetilacService.GetAll()
+        List<string[]> redovi = _posetilacController.GetAll()
             .Select(p => new[]
             {
                 p.Id.ToString(),
@@ -108,12 +106,12 @@ public class PosetilacConsoleView
         TabelaIspis.IspisiListu("Lista želja", posetilac.ListaZelja.Select(k => k.ToString()).ToList());
     }
 
-    
+
     private void Dodaj()
     {
         Unos.Naslov("Dodavanje posetioca");
         Posetilac posetilac = UnesiPodatke(null);
-        _posetilacService.Dodaj(posetilac);
+        _posetilacController.Dodaj(posetilac);
         Unos.Uspeh($"Posetilac je dodat (ID {posetilac.Id}).");
     }
 
@@ -134,7 +132,7 @@ public class PosetilacConsoleView
         {
             posetilac.BrojClanskeKarte = Unos.TekstPoFormatu("Broj članske karte", Validacija.BrojClanskeKarteRegex,
                 Validacija.BrojClanskeKarteOpis, trenutni?.BrojClanskeKarte).ToUpper();
-            if (!_posetilacService.JeBrojClanskeKarteZauzet(posetilac.BrojClanskeKarte, posetilac.Id))
+            if (!_posetilacController.JeBrojClanskeKarteZauzet(posetilac.BrojClanskeKarte, posetilac.Id))
             {
                 break;
             }
@@ -152,10 +150,9 @@ public class PosetilacConsoleView
         return posetilac;
     }
 
-    
     private List<int> UnesiListuZelja(int posetilacId, List<int>? trenutna)
     {
-        List<int> kupljene = _posetilacService.GetKupljeneKnjigeIds(posetilacId);
+        List<int> kupljene = _posetilacController.GetKupljeneKnjigeIds(posetilacId);
         while (true)
         {
             Console.WriteLine("Lista želja (Enter - bez promene / prazna lista):");
@@ -169,7 +166,7 @@ public class PosetilacConsoleView
         }
     }
 
-   
+
     private void Izmeni()
     {
         Posetilac? posetilac = Izaberi("izmenu");
@@ -181,11 +178,10 @@ public class PosetilacConsoleView
         Unos.Naslov($"Izmena posetioca: {posetilac}");
         Console.WriteLine("(Enter zadržava trenutnu vrednost prikazanu u zagradama)");
         Posetilac izmenjen = UnesiPodatke(posetilac);
-        _posetilacService.Izmeni(izmenjen);
+        _posetilacController.Izmeni(izmenjen);
         Unos.Uspeh("Izmene su sačuvane.");
     }
 
-    
 
     private void Obrisi()
     {
@@ -195,7 +191,7 @@ public class PosetilacConsoleView
             return;
         }
 
-        List<string> posledice = _posetilacService.GetPosledicaBrisanja(posetilac.Id);
+        List<string> posledice = _posetilacController.GetPosledicaBrisanja(posetilac.Id);
         if (posledice.Count > 0)
         {
             Console.WriteLine("Pažnja:");
@@ -208,11 +204,10 @@ public class PosetilacConsoleView
             return;
         }
 
-        _posetilacService.Obrisi(posetilac.Id);
+        _posetilacController.Obrisi(posetilac.Id);
         Unos.Uspeh("Obrisano.");
     }
 
-    
 
     private static string OpisStatusa(StatusPosetioca status)
     {
@@ -228,7 +223,7 @@ public class PosetilacConsoleView
             return null;
         }
 
-        Posetilac? posetilac = _posetilacService.GetById(id);
+        Posetilac? posetilac = _posetilacController.GetById(id);
         if (posetilac == null)
         {
             Unos.Greska($"Posetilac sa ID-jem {id} ne postoji.");
