@@ -1,24 +1,26 @@
-using SajamKnjiga.ConsoleClient.ConsoleView;
 using SajamKnjiga.ConsoleClient.Utils;
 using SajamKnjiga.Core.DAO;
 using SajamKnjiga.Core.Services;
 
-namespace SajamKnjiga.ConsoleClient.Controllers;
+namespace SajamKnjiga.ConsoleClient.ConsoleView;
 
-public class ConsoleController
+
+public class GlavniMeniConsoleView
 {
     private readonly DataContext _context;
 
     private readonly AdresaConsoleView _adresaConsoleView;
     private readonly AutorConsoleView _autorConsoleView;
     private readonly KnjigaConsoleView _knjigaConsoleView;
-    private readonly PosetilacController _posetilacController;
-    private readonly KupovinaController _kupovinaController;
-    private readonly IzdavacController _izdavacController;
+    private readonly PosetilacConsoleView _posetilacConsoleView;
+    private readonly KupovinaConsoleView _kupovinaConsoleView;
+    private readonly IzdavacConsoleView _izdavacConsoleView;
 
-    public ConsoleController(DataContext context)
+    public GlavniMeniConsoleView(DataContext context)
     {
         _context = context;
+
+        
         AdresaService adresaService = new AdresaService(context);
         AutorService autorService = new AutorService(context);
         KnjigaService knjigaService = new KnjigaService(context);
@@ -26,12 +28,13 @@ public class ConsoleController
         KupovinaService kupovinaService = new KupovinaService(context);
         IzdavacService izdavacService = new IzdavacService(context);
 
+        
         _adresaConsoleView = new AdresaConsoleView(adresaService);
         _autorConsoleView = new AutorConsoleView(autorService, _adresaConsoleView);
-        _izdavacController = new IzdavacController(izdavacService, _autorConsoleView);
+        _izdavacConsoleView = new IzdavacConsoleView(izdavacService, _autorConsoleView);
         _knjigaConsoleView = new KnjigaConsoleView(knjigaService, izdavacService, _autorConsoleView);
-        _posetilacController = new PosetilacController(posetilacService, _adresaConsoleView, _knjigaConsoleView);
-        _kupovinaController = new KupovinaController(kupovinaService, _posetilacController, _knjigaConsoleView);
+        _posetilacConsoleView = new PosetilacConsoleView(posetilacService, _adresaConsoleView, _knjigaConsoleView);
+        _kupovinaConsoleView = new KupovinaConsoleView(kupovinaService, _posetilacConsoleView, _knjigaConsoleView);
     }
 
     public void Pokreni()
@@ -55,7 +58,7 @@ public class ConsoleController
                     Unos.Uspeh("Podaci su sačuvani. Doviđenja!");
                     return;
                 case 1:
-                    _posetilacController.Pokreni();
+                    _posetilacConsoleView.Pokreni();
                     break;
                 case 2:
                     _autorConsoleView.Pokreni();
@@ -64,10 +67,10 @@ public class ConsoleController
                     _knjigaConsoleView.Pokreni();
                     break;
                 case 4:
-                    _kupovinaController.Pokreni();
+                    _kupovinaConsoleView.Pokreni();
                     break;
                 case 5:
-                    _izdavacController.Pokreni();
+                    _izdavacConsoleView.Pokreni();
                     break;
                 case 6:
                     _adresaConsoleView.Pokreni();
