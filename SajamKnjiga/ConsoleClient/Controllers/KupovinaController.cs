@@ -1,23 +1,22 @@
+using SajamKnjiga.ConsoleClient.ConsoleView;
 using SajamKnjiga.ConsoleClient.Utils;
 using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Services;
 using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.ConsoleClient.Controllers;
-
-
 public class KupovinaController
 {
     private readonly KupovinaService _kupovinaService;
     private readonly PosetilacController _posetilacController;
-    private readonly KnjigaController _knjigaController;
+    private readonly KnjigaConsoleView _knjigaConsoleView;
 
     public KupovinaController(KupovinaService kupovinaService, PosetilacController posetilacController,
-        KnjigaController knjigaController)
+        KnjigaConsoleView knjigaConsoleView)
     {
         _kupovinaService = kupovinaService;
         _posetilacController = posetilacController;
-        _knjigaController = knjigaController;
+        _knjigaConsoleView = knjigaConsoleView;
     }
 
     public void Pokreni()
@@ -56,9 +55,6 @@ public class KupovinaController
             Unos.Pauza();
         }
     }
-
-    
-
     public void PrikaziSve()
     {
         Unos.Naslov("Sve kupovine");
@@ -97,8 +93,6 @@ public class KupovinaController
         });
     }
 
-    
-
     private void Dodaj()
     {
         Unos.Naslov("Dodavanje kupovine");
@@ -108,7 +102,7 @@ public class KupovinaController
         {
             return;
         }
-        Knjiga? knjiga = _knjigaController.Izaberi("kupovinu");
+        Knjiga? knjiga = _knjigaConsoleView.Izaberi("kupovinu");
         if (knjiga == null)
         {
             return;
@@ -126,8 +120,6 @@ public class KupovinaController
         _kupovinaService.Dodaj(kupovina);
         Unos.Uspeh($"Kupovina je upisana (ID {kupovina.Id}).");
     }
-
-    
 
     private void Izmeni()
     {
@@ -154,8 +146,6 @@ public class KupovinaController
         Unos.Uspeh("Izmene su sačuvane.");
     }
 
-    
-
     private void Obrisi()
     {
         Kupovina? kupovina = Izaberi("brisanje");
@@ -180,8 +170,6 @@ public class KupovinaController
         _kupovinaService.Obrisi(kupovina.Id);
         Unos.Uspeh("Obrisano.");
     }
-
-    
 
     private Kupovina? Izaberi(string akcija)
     {

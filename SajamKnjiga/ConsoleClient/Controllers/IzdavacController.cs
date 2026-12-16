@@ -1,3 +1,4 @@
+using SajamKnjiga.ConsoleClient.ConsoleView;
 using SajamKnjiga.ConsoleClient.Utils;
 using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Services;
@@ -5,16 +6,15 @@ using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.ConsoleClient.Controllers;
 
-
 public class IzdavacController
 {
     private readonly IzdavacService _izdavacService;
-    private readonly AutorController _autorController;
+    private readonly AutorConsoleView _autorConsoleView;
 
-    public IzdavacController(IzdavacService izdavacService, AutorController autorController)
+    public IzdavacController(IzdavacService izdavacService, AutorConsoleView autorConsoleView)
     {
         _izdavacService = izdavacService;
-        _autorController = autorController;
+        _autorConsoleView = autorConsoleView;
     }
 
     public void Pokreni()
@@ -53,9 +53,6 @@ public class IzdavacController
             Unos.Pauza();
         }
     }
-
-    
-
     public void PrikaziSve()
     {
         Unos.Naslov("Svi izdavači");
@@ -92,9 +89,6 @@ public class IzdavacController
         TabelaIspis.IspisiListu("Autori", izdavac.Autori.Select(a => a.ToString()).ToList());
         TabelaIspis.IspisiListu("Knjige", izdavac.Knjige.Select(k => k.ToString()).ToList());
     }
-
-    
-
     private void Dodaj()
     {
         Unos.Naslov("Dodavanje izdavača");
@@ -103,7 +97,6 @@ public class IzdavacController
         Unos.Uspeh($"Izdavač je dodat (ID {izdavac.Id}).");
     }
 
-    
     private Izdavac UnesiPodatke(Izdavac? trenutni)
     {
         Izdavac izdavac = new Izdavac { Id = trenutni?.Id ?? 0 };
@@ -123,7 +116,6 @@ public class IzdavacController
         return izdavac;
     }
 
-    
     private int IzaberiSefa(Izdavac? trenutni)
     {
         if (trenutni != null)
@@ -138,7 +130,7 @@ public class IzdavacController
         Console.WriteLine($"Izbor šefa (autor sa najmanje {Izdavac.MinGodinaIskustvaSefa} godina iskustva, 0 = bez šefa):");
         while (true)
         {
-            Autor? sef = _autorController.Izaberi("šefa izdavača");
+            Autor? sef = _autorConsoleView.Izaberi("šefa izdavača");
             if (sef == null)
             {
                 return 0;
@@ -150,9 +142,6 @@ public class IzdavacController
             Unos.Greska($"{sef.ImePrezime} ima {sef.GodineIskustva} godina iskustva - potrebno je najmanje {Izdavac.MinGodinaIskustvaSefa}.");
         }
     }
-
-    
-
     private void Izmeni()
     {
         Izdavac? izdavac = Izaberi("izmenu");
@@ -167,8 +156,6 @@ public class IzdavacController
         _izdavacService.Izmeni(izmenjen);
         Unos.Uspeh("Izmene su sačuvane.");
     }
-
-    
 
     private void Obrisi()
     {
@@ -194,8 +181,6 @@ public class IzdavacController
         _izdavacService.Obrisi(izdavac.Id);
         Unos.Uspeh("Obrisano.");
     }
-
-    
 
     private Izdavac? Izaberi(string akcija)
     {
