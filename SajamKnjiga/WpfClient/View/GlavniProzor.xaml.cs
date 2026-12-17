@@ -46,7 +46,7 @@ public partial class GlavniProzor : Window, IObserver
         Closing += (sender, e) => _kontroleri.SacuvajSve();
     }
 
-
+   
     public void Update()
     {
         Posetioci.Clear();
@@ -151,8 +151,8 @@ public partial class GlavniProzor : Window, IObserver
             case Tab.Autori:
                 new AutorDialog(_kontroleri.Autori) { Owner = this }.ShowDialog();
                 break;
-            default:
-                PrikaziNijeImplementirano();
+            case Tab.Knjige:
+                new KnjigaDialog(_kontroleri.Knjige, _kontroleri.Autori) { Owner = this }.ShowDialog();
                 break;
         }
     }
