@@ -5,5 +5,14 @@
     <!-- StartupUri nije postavljen: glavni prozor se pravi u App.xaml.cs (OnStartup),
          jer mu se pre prikaza prosleđuju kontroleri sa učitanim podacima. -->
     <Application.Resources>
+        <!-- Šablon za prikaz greške validacije (IDataErrorInfo u DTO klasama), kao u primeru sa vežbi:
+             polje se iscrta normalno (AdornedElementPlaceholder), a ispod njega crvenim slovima
+             tekst greške koji je vratio DTO. Koriste ga svi dijalozi (StaticResource). -->
+        <ControlTemplate x:Key="ValidacioniSablon">
+            <StackPanel>
+                <AdornedElementPlaceholder />
+                <TextBlock Text="{Binding [0].ErrorContent}" Foreground="Red" FontSize="11" />
+            </StackPanel>
+        </ControlTemplate>
     </Application.Resources>
 </Application>
