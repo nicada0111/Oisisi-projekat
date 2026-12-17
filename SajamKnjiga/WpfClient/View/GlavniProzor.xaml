@@ -7,6 +7,74 @@
     <!-- DockPanel: elementi sa DockPanel.Dock se lepe uz ivice, a poslednji (TabControl) popunjava ostatak. -->
     <DockPanel>
 
+        <!-- Traka sa menijima (8.6). Stavke koriste iste komande kao Toolbar, pa se prečica
+             (npr. Ctrl+N) automatski ispisuje desno od naziva stavke. Donja crta (_File) je
+             prečica sa Alt tasterom (Alt+F). -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New" Command="{x:Static local:Komande.Novo}">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Save" Command="{x:Static local:Komande.Sacuvaj}">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74E;" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Open">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8E5;" />
+                    </MenuItem.Icon>
+                    <MenuItem Header="_Posetioci" Command="{x:Static local:Komande.OtvoriPosetioce}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE716;" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Knjige" Command="{x:Static local:Komande.OtvoriKnjige}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8F1;" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Autori" Command="{x:Static local:Komande.OtvoriAutore}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE77B;" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Izdavači" Command="{x:Static local:Komande.OtvoriIzdavace}">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE821;" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="_Close" Command="{x:Static local:Komande.Zatvori}">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8BB;" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Edit" Command="{x:Static local:Komande.Izmeni}">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70F;" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Delete" Command="{x:Static local:Komande.Obrisi}">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74D;" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About" Command="{x:Static local:Komande.OProgramu}">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE946;" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+        </Menu>
+
         <!-- Traka sa alatkama (8.7): Novo, Izmeni, Obriši, polje i dugme za pretragu.
              Ikonice su znakovi fonta "Segoe MDL2 Assets" koji postoji na Windows-u 10 i 11. -->
         <ToolBarTray DockPanel.Dock="Top" IsLocked="True">

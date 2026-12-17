@@ -46,7 +46,7 @@ public partial class GlavniProzor : Window, IObserver
         Closing += (sender, e) => _kontroleri.SacuvajSve();
     }
 
-    
+
     public void Update()
     {
         Posetioci.Clear();
@@ -78,6 +78,43 @@ public partial class GlavniProzor : Window, IObserver
         CommandBindings.Add(new CommandBinding(Komande.Obrisi, (sender, e) => ObrisiEntitet(),
             (sender, e) => e.CanExecute = IzabraniEntitet() != null));
         CommandBindings.Add(new CommandBinding(Komande.Pretrazi, (sender, e) => Pretrazi()));
+
+        CommandBindings.Add(new CommandBinding(Komande.Sacuvaj, (sender, e) => Sacuvaj()));
+        CommandBindings.Add(new CommandBinding(Komande.OtvoriPosetioce, (sender, e) => tcEntiteti.SelectedItem = tabPosetioci));
+        CommandBindings.Add(new CommandBinding(Komande.OtvoriAutore, (sender, e) => tcEntiteti.SelectedItem = tabAutori));
+        CommandBindings.Add(new CommandBinding(Komande.OtvoriKnjige, (sender, e) => tcEntiteti.SelectedItem = tabKnjige));
+        CommandBindings.Add(new CommandBinding(Komande.OtvoriIzdavace, (sender, e) => OtvoriIzdavace()));
+        CommandBindings.Add(new CommandBinding(Komande.Zatvori, (sender, e) => Close()));
+        CommandBindings.Add(new CommandBinding(Komande.OProgramu, (sender, e) => PrikaziOProgramu()));
+    }
+
+
+    private void Sacuvaj()
+    {
+        _kontroleri.SacuvajSve();
+        MessageBox.Show(this, "Trenutno stanje aplikacije je sačuvano.", "Save",
+            MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void OtvoriIzdavace()
+    {
+        IzdavaciProzor prozor = new IzdavaciProzor(_kontroleri.Izdavaci) { Owner = this };
+        prozor.ShowDialog();
+    }
+
+    private void PrikaziOProgramu()
+    {
+        string tekst =
+            "Sajam knjiga, verzija 2.0" + Environment.NewLine +
+            "Informacioni sistem uprave sajma knjiga - desktop aplikacija za referenta sajma " +
+            "za evidenciju posetilaca, autora, knjiga, izdavača i kupovina." + Environment.NewLine +
+            Environment.NewLine +
+            "Autori:" + Environment.NewLine +
+            "Student1 - [Ime Prezime], student [smer i godina]. Radila posetioce, kupovine, izdavače, " +
+            "meni i statusnu traku." + Environment.NewLine +
+            "Student2 - [Ime Prezime], student [smer i godina]. Radila autore, knjige, adrese, " +
+            "glavni prozor i traku sa alatkama.";
+        MessageBox.Show(this, tekst, "About", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private Tab AktivniTab()
@@ -93,6 +130,7 @@ public partial class GlavniProzor : Window, IObserver
         return Tab.Posetioci;
     }
 
+    
     private object? IzabraniEntitet()
     {
         switch (AktivniTab())
