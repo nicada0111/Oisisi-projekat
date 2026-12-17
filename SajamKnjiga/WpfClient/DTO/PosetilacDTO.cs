@@ -1,4 +1,5 @@
 using SajamKnjiga.Core.Models;
+using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.WpfClient.DTO;
 
@@ -98,6 +99,9 @@ public class PosetilacDTO : OsnovniDTO
         set => Postavi(ref _drzava, value);
     }
 
+    
+    public Func<string, bool>? JeBrojClanskeKarteZauzet { get; set; }
+
     public string AdresaTekst => $"{Ulica} {Broj}, {Grad}, {Drzava}";
 
     public PosetilacDTO()
@@ -123,6 +127,78 @@ public class PosetilacDTO : OsnovniDTO
             _broj = posetilac.Adresa.Broj;
             _grad = posetilac.Adresa.Grad;
             _drzava = posetilac.Adresa.Drzava;
+        }
+    }
+
+
+    public Posetilac ToPosetilac()
+    {
+        return new Posetilac
+        {
+            Id = Id,
+            AdresaId = AdresaId,
+            BrojClanskeKarte = BrojClanskeKarte.Trim(),
+            Ime = Ime.Trim(),
+            Prezime = Prezime.Trim(),
+            DatumRodjenja = DatumRodjenja ?? DateTime.Today,
+            Telefon = Telefon.Trim(),
+            Email = Email.Trim(),
+            TrenutnaGodinaClanstva = int.Parse(TrenutnaGodinaClanstva.Trim()),
+            Status = StatusTekst == StatusVip ? StatusPosetioca.V : StatusPosetioca.R,
+            ListaZeljaIds = new List<int>(ListaZeljaIds)
+        };
+    }
+
+    public Adresa ToAdresa()
+    {
+        return new Adresa
+        {
+            Id = AdresaId,
+            Ulica = Ulica.Trim(),
+            Broj = Broj.Trim(),
+            Grad = Grad.Trim(),
+            Drzava = Drzava.Trim()
+        };
+    }
+
+
+    protected override string[] ValidiranaSvojstva => new[]
+    {
+        nameof(BrojClanskeKarte), nameof(Ime), nameof(Prezime), nameof(DatumRodjenja), nameof(Telefon),
+        nameof(Email), nameof(TrenutnaGodinaClanstva), nameof(StatusTekst),
+        nameof(Ulica), nameof(Broj), nameof(Grad), nameof(Drzava)
+    };
+
+    protected override string? Validiraj(string svojstvo)
+    {
+        switch (svojstvo)
+        {
+            case nameof(BrojClanskeKarte):
+                string? greska = ProveriFormat(BrojClanskeKarte, Validacija.BrojClanskeKarteRegex,
+                    Validacija.BrojClanskeKarteOpis);
+                if (greska == null && JeBrojClanskeKarteZauzet != null && JeBrojClanskeKarteZauzet(BrojClanskeKarte.Trim()))
+                {
+                    greska = "Posetilac sa tim brojem članske karte već postoji.";
+                }
+                return greska;
+            case nameof(Ime): return ProveriTekst(Ime);
+            case nameof(Prezime): return ProveriTekst(Prezime);
+            case nameof(DatumRodjenja):
+                if (DatumRodjenja == null)
+                {
+                    return PorukaObavezno;
+                }
+                return DatumRodjenja.Value.Date > DateTime.Today ? "Datum rođenja ne sme biti u budućnosti." : null;
+            case nameof(Telefon): return ProveriFormat(Telefon, Validacija.TelefonRegex, Validacija.TelefonOpis);
+            case nameof(Email): return ProveriFormat(Email, Validacija.EmailRegex, Validacija.EmailOpis);
+            case nameof(TrenutnaGodinaClanstva): return ProveriCeoBroj(TrenutnaGodinaClanstva, 1, 100);
+            case nameof(StatusTekst):
+                return StatusTekst == StatusRedovan || StatusTekst == StatusVip ? null : PorukaObavezno;
+            case nameof(Ulica): return ProveriTekst(Ulica);
+            case nameof(Broj): return ProveriTekst(Broj);
+            case nameof(Grad): return ProveriTekst(Grad);
+            case nameof(Drzava): return ProveriTekst(Drzava);
+            default: return null;
         }
     }
 }

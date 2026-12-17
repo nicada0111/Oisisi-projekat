@@ -1,0 +1,107 @@
+<Window x:Class="SajamKnjiga.WpfClient.View.PosetilacDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Novi posetilac" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <!-- Sva polja su vezana za svojstva DTO objekta Posetilac (DataContext = this).
+         ValidatesOnDataErrors=True: WPF pita DTO (IDataErrorInfo) da li je vrednost ispravna,
+         a greška se prikazuje ispod polja (ValidacioniSablon iz App.xaml). -->
+    <StackPanel Margin="16">
+        <StackPanel Orientation="Horizontal">
+            <GroupBox Header="Lični podaci" Padding="8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="220" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Label Grid.Row="0" Grid.Column="0" Content="Broj članske karte *" />
+                    <TextBox Grid.Row="0" Grid.Column="1" Margin="0,3,0,16"
+                             Text="{Binding Posetilac.BrojClanskeKarte, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+                    <Label Grid.Row="1" Grid.Column="0" Content="Ime *" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="0,3,0,16"
+                             Text="{Binding Posetilac.Ime, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+                    <Label Grid.Row="2" Grid.Column="0" Content="Prezime *" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="0,3,0,16"
+                             Text="{Binding Posetilac.Prezime, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+
+                    <!-- DatePicker za unos datuma (napomena uz 8.10) -->
+                    <Label Grid.Row="3" Grid.Column="0" Content="Datum rođenja *" />
+                    <DatePicker x:Name="dpDatumRodjenja" Grid.Row="3" Grid.Column="1" Margin="0,3,0,16"
+                                SelectedDate="{Binding Posetilac.DatumRodjenja, ValidatesOnDataErrors=True}"
+                                Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+
+                    <Label Grid.Row="4" Grid.Column="0" Content="Telefon *" />
+                    <TextBox Grid.Row="4" Grid.Column="1" Margin="0,3,0,16"
+                             Text="{Binding Posetilac.Telefon, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+                    <Label Grid.Row="5" Grid.Column="0" Content="E-mail *" />
+                    <TextBox Grid.Row="5" Grid.Column="1" Margin="0,3,0,16"
+                             Text="{Binding Posetilac.Email, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+                    <Label Grid.Row="6" Grid.Column="0" Content="Godina članstva *" />
+                    <TextBox Grid.Row="6" Grid.Column="1" Margin="0,3,0,16"
+                             Text="{Binding Posetilac.TrenutnaGodinaClanstva, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+
+                    <!-- ComboBox za izbor statusa: bira se tekst ("Redovan" / "VIP") iz liste Statusi -->
+                    <Label Grid.Row="7" Grid.Column="0" Content="Status *" />
+                    <ComboBox Grid.Row="7" Grid.Column="1" Margin="0,3,0,16"
+                              ItemsSource="{Binding Statusi}"
+                              SelectedItem="{Binding Posetilac.StatusTekst, ValidatesOnDataErrors=True}"
+                              Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+                </Grid>
+            </GroupBox>
+
+            <GroupBox Header="Adresa" Padding="8" Margin="12,0,0,0" VerticalAlignment="Top">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="200" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Label Grid.Row="0" Grid.Column="0" Content="Ulica *" />
+                    <TextBox Grid.Row="0" Grid.Column="1" Margin="0,3,0,16"
+                             Text="{Binding Posetilac.Ulica, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+                    <Label Grid.Row="1" Grid.Column="0" Content="Broj *" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="0,3,0,16"
+                             Text="{Binding Posetilac.Broj, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+                    <Label Grid.Row="2" Grid.Column="0" Content="Grad *" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="0,3,0,16"
+                             Text="{Binding Posetilac.Grad, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+                    <Label Grid.Row="3" Grid.Column="0" Content="Država *" />
+                    <TextBox Grid.Row="3" Grid.Column="1" Margin="0,3,0,16"
+                             Text="{Binding Posetilac.Drzava, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                             Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+                </Grid>
+            </GroupBox>
+        </StackPanel>
+
+        <!-- Potvrdi je aktivno samo kada su sva polja ispravna (IsValid iz DTO-a) -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Odustani" Width="90" Margin="0,0,8,0" IsCancel="True" />
+            <Button Content="Potvrdi" Width="90" IsDefault="True"
+                    IsEnabled="{Binding Posetilac.IsValid}" Click="Potvrdi_Click" />
+        </StackPanel>
+    </StackPanel>
+</Window>
