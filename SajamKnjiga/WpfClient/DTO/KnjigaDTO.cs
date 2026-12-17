@@ -1,6 +1,10 @@
 using System.Globalization;
+using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Models;
+using SajamKnjiga.Core.Utils;
+
 namespace SajamKnjiga.WpfClient.DTO;
+
 
 public class KnjigaDTO : OsnovniDTO
 {
@@ -12,48 +16,59 @@ public class KnjigaDTO : OsnovniDTO
         get => _isbn;
         set => Postavi(ref _isbn, value);
     }
+
     private string _naziv = string.Empty;
     public string Naziv
     {
         get => _naziv;
         set => Postavi(ref _naziv, value);
     }
+
     private string _zanr = string.Empty;
     public string Zanr
     {
         get => _zanr;
         set => Postavi(ref _zanr, value);
     }
+
+    
     private string _godinaIzdanja = string.Empty;
     public string GodinaIzdanja
     {
         get => _godinaIzdanja;
         set => Postavi(ref _godinaIzdanja, value);
     }
+
     private string _cena = string.Empty;
     public string Cena
     {
         get => _cena;
         set => Postavi(ref _cena, value);
     }
+
     private string _brojStrana = string.Empty;
     public string BrojStrana
     {
         get => _brojStrana;
         set => Postavi(ref _brojStrana, value);
     }
+
     private List<int> _autoriIds = new List<int>();
     public List<int> AutoriIds
     {
         get => _autoriIds;
         set => Postavi(ref _autoriIds, value);
     }
+
     private int _izdavacId;
     public int IzdavacId
     {
         get => _izdavacId;
         set => Postavi(ref _izdavacId, value);
     }
+
+    
+    public Func<string, bool>? JeIsbnZauzet { get; set; }
 
     public KnjigaDTO()
     {
@@ -70,5 +85,56 @@ public class KnjigaDTO : OsnovniDTO
         _brojStrana = knjiga.BrojStrana.ToString();
         _autoriIds = new List<int>(knjiga.AutoriIds);
         _izdavacId = knjiga.IzdavacId;
+    }
+
+
+    public Knjiga ToKnjiga()
+    {
+        PokusajDecimalni(Cena, out decimal cena);
+        return new Knjiga
+        {
+            Id = Id,
+            Isbn = Isbn.Trim(),
+            Naziv = Naziv.Trim(),
+            Zanr = Zanr.Trim(),
+            GodinaIzdanja = int.Parse(GodinaIzdanja.Trim()),
+            Cena = cena,
+            BrojStrana = int.Parse(BrojStrana.Trim()),
+            AutoriIds = new List<int>(AutoriIds),
+            IzdavacId = IzdavacId
+        };
+    }
+
+
+    protected override string[] ValidiranaSvojstva => new[]
+    {
+        nameof(Isbn), nameof(Naziv), nameof(Zanr), nameof(GodinaIzdanja), nameof(Cena), nameof(BrojStrana), nameof(AutoriIds)
+    };
+
+    protected override string? Validiraj(string svojstvo)
+    {
+        switch (svojstvo)
+        {
+            case nameof(Isbn):
+                string? greska = ProveriFormat(Isbn, Validacija.IsbnRegex, Validacija.IsbnOpis);
+                if (greska == null && JeIsbnZauzet != null && JeIsbnZauzet(Isbn.Trim()))
+                {
+                    greska = "Knjiga sa tim ISBN-om već postoji.";
+                }
+                return greska;
+            case nameof(Naziv): return ProveriTekst(Naziv);
+            case nameof(Zanr): return ProveriTekst(Zanr);
+            case nameof(GodinaIzdanja):
+                return ProveriCeoBroj(GodinaIzdanja, KnjigaController.MinGodinaIzdanja, DateTime.Today.Year);
+            case nameof(Cena):
+                if (string.IsNullOrWhiteSpace(Cena))
+                {
+                    return PorukaObavezno;
+                }
+                return PokusajDecimalni(Cena, out decimal cena) && cena > 0 ? null : "Unesite cenu veću od nule (npr. 1299.50).";
+            case nameof(BrojStrana): return ProveriCeoBroj(BrojStrana, 1, 100000);
+            case nameof(AutoriIds): return AutoriIds.Count == 0 ? "Izaberite bar jednog autora." : null;
+            default: return null;
+        }
     }
 }
