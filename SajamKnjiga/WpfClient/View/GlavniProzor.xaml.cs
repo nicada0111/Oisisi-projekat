@@ -1,12 +1,12 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
-
 namespace SajamKnjiga.WpfClient.View;
-
 
 public partial class GlavniProzor : Window
 {
+    private enum Tab { Posetioci, Autori, Knjige }
     private readonly Kontroleri _kontroleri;
     private readonly DispatcherTimer _sat = new DispatcherTimer();
 
@@ -20,23 +20,91 @@ public partial class GlavniProzor : Window
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
         PodesiStatusnuTraku();
-
-        
+        PodesiKomande();
         Closing += (sender, e) => _kontroleri.SacuvajSve();
     }
 
-    
+    private void PodesiKomande()
+    {
+        CommandBindings.Add(new CommandBinding(Komande.Novo, (sender, e) => NoviEntitet()));
+        CommandBindings.Add(new CommandBinding(Komande.Izmeni, (sender, e) => IzmeniEntitet(),
+            (sender, e) => e.CanExecute = IzabraniEntitet() != null));
+        CommandBindings.Add(new CommandBinding(Komande.Obrisi, (sender, e) => ObrisiEntitet(),
+            (sender, e) => e.CanExecute = IzabraniEntitet() != null));
+        CommandBindings.Add(new CommandBinding(Komande.Pretrazi, (sender, e) => Pretrazi()));
+    }
+
+    private Tab AktivniTab()
+    {
+        if (tcEntiteti.SelectedItem == tabAutori)
+        {
+            return Tab.Autori;
+        }
+        if (tcEntiteti.SelectedItem == tabKnjige)
+        {
+            return Tab.Knjige;
+        }
+        return Tab.Posetioci;
+    }
+
+    private object? IzabraniEntitet()
+    {
+        switch (AktivniTab())
+        {
+            case Tab.Autori: return dgAutori.SelectedItem;
+            case Tab.Knjige: return dgKnjige.SelectedItem;
+            default: return dgPosetioci.SelectedItem;
+        }
+    }
+
+    private void NoviEntitet()
+    {
+        switch (AktivniTab())
+        {
+            default:
+                PrikaziNijeImplementirano();
+                break;
+        }
+    }
+
+    private void IzmeniEntitet()
+    {
+        switch (AktivniTab())
+        {
+            default:
+                PrikaziNijeImplementirano();
+                break;
+        }
+    }
+
+    private void ObrisiEntitet()
+    {
+        switch (AktivniTab())
+        {
+            default:
+                PrikaziNijeImplementirano();
+                break;
+        }
+    }
+
+    private void Pretrazi()
+    {
+        MessageBox.Show(this, "Pretraga entiteta biće dostupna u narednoj fazi projekta (8.19).",
+            "Pretraga", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void PrikaziNijeImplementirano()
+    {
+        MessageBox.Show(this, "Ova funkcionalnost za izabrani tab još nije implementirana.",
+            "Sajam knjiga", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
 
     private void PodesiStatusnuTraku()
     {
         OsveziVremeIDatum();
-
-        
         _sat.Interval = TimeSpan.FromSeconds(1);
         _sat.Tick += (sender, e) => OsveziVremeIDatum();
         _sat.Start();
-
-        
         tcEntiteti.SelectionChanged += TabPromenjen;
         OsveziNazivTaba();
     }
@@ -50,7 +118,6 @@ public partial class GlavniProzor : Window
 
     private void TabPromenjen(object sender, SelectionChangedEventArgs e)
     {
-        
         if (!ReferenceEquals(e.Source, tcEntiteti))
         {
             return;
