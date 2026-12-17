@@ -52,12 +52,34 @@
                           SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False" />
             </TabItem>
             <TabItem x:Name="tabAutori" Header="Autori">
+                <!-- 8.9: ime, prezime, broj lične karte, datum rođenja, e-mail.
+                     ItemsSource je kolekcija AutorDTO objekata iz prozora (DataContext = this),
+                     a SelectedItem se upisuje u svojstvo IzabraniAutor. -->
                 <DataGrid x:Name="dgAutori" AutoGenerateColumns="False" IsReadOnly="True"
-                          SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False" />
+                          SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
+                          ItemsSource="{Binding Autori}" SelectedItem="{Binding IzabraniAutor}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*" />
+                        <DataGridTextColumn Header="Prezime" Binding="{Binding Prezime}" Width="*" />
+                        <DataGridTextColumn Header="Broj lične karte" Binding="{Binding BrojLicneKarte}" Width="*" />
+                        <DataGridTextColumn Header="Datum rođenja" Binding="{Binding DatumRodjenja, StringFormat=dd.MM.yyyy}" Width="*" />
+                        <DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="2*" />
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
             <TabItem x:Name="tabKnjige" Header="Knjige">
+                <!-- 8.9: ISBN, naziv, cena, godina izdanja, žanr -->
                 <DataGrid x:Name="dgKnjige" AutoGenerateColumns="False" IsReadOnly="True"
-                          SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False" />
+                          SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
+                          ItemsSource="{Binding Knjige}" SelectedItem="{Binding IzabranaKnjiga}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ISBN" Binding="{Binding Isbn}" Width="*" />
+                        <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*" />
+                        <DataGridTextColumn Header="Cena" Binding="{Binding Cena}" Width="*" />
+                        <DataGridTextColumn Header="Godina izdanja" Binding="{Binding GodinaIzdanja}" Width="*" />
+                        <DataGridTextColumn Header="Žanr" Binding="{Binding Zanr}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
         </TabControl>
 

@@ -1,27 +1,57 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using SajamKnjiga.Core.Models;
+using SajamKnjiga.Core.Observer;
+using SajamKnjiga.WpfClient.DTO;
+
 namespace SajamKnjiga.WpfClient.View;
 
-public partial class GlavniProzor : Window
-{
+public partial class GlavniProzor : Window, IObserver
+{ 
     private enum Tab { Posetioci, Autori, Knjige }
     private readonly Kontroleri _kontroleri;
+
+    public ObservableCollection<AutorDTO> Autori { get; } = new ObservableCollection<AutorDTO>();
+    public ObservableCollection<KnjigaDTO> Knjige { get; } = new ObservableCollection<KnjigaDTO>();
+
+    public AutorDTO? IzabraniAutor { get; set; }
+    public KnjigaDTO? IzabranaKnjiga { get; set; }
     private readonly DispatcherTimer _sat = new DispatcherTimer();
 
     public GlavniProzor(Kontroleri kontroleri)
     {
         InitializeComponent();
+        DataContext = this;
         _kontroleri = kontroleri;
-
         Width = SystemParameters.PrimaryScreenWidth * 0.75;
         Height = SystemParameters.PrimaryScreenHeight * 0.75;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
         PodesiStatusnuTraku();
         PodesiKomande();
+        _kontroleri.Autori.Subscribe(this);
+        _kontroleri.Knjige.Subscribe(this);
+        Update();
+
         Closing += (sender, e) => _kontroleri.SacuvajSve();
+    }
+
+    public void Update()
+    {
+        Autori.Clear();
+        foreach (Autor autor in _kontroleri.Autori.GetAll())
+        {
+            Autori.Add(new AutorDTO(autor));
+        }
+
+        Knjige.Clear();
+        foreach (Knjiga knjiga in _kontroleri.Knjige.GetAll())
+        {
+            Knjige.Add(new KnjigaDTO(knjiga));
+        }
     }
 
     private void PodesiKomande()
@@ -46,13 +76,12 @@ public partial class GlavniProzor : Window
         }
         return Tab.Posetioci;
     }
-
     private object? IzabraniEntitet()
     {
         switch (AktivniTab())
         {
-            case Tab.Autori: return dgAutori.SelectedItem;
-            case Tab.Knjige: return dgKnjige.SelectedItem;
+            case Tab.Autori: return IzabraniAutor;
+            case Tab.Knjige: return IzabranaKnjiga;
             default: return dgPosetioci.SelectedItem;
         }
     }
@@ -102,9 +131,11 @@ public partial class GlavniProzor : Window
     private void PodesiStatusnuTraku()
     {
         OsveziVremeIDatum();
+
         _sat.Interval = TimeSpan.FromSeconds(1);
         _sat.Tick += (sender, e) => OsveziVremeIDatum();
         _sat.Start();
+
         tcEntiteti.SelectionChanged += TabPromenjen;
         OsveziNazivTaba();
     }
