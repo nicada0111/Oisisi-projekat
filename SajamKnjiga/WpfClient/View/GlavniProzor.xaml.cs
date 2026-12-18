@@ -6,12 +6,16 @@ using System.Windows.Threading;
 using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Observer;
 using SajamKnjiga.WpfClient.DTO;
+
 namespace SajamKnjiga.WpfClient.View;
+
 
 public partial class GlavniProzor : Window, IObserver
 {
     private enum Tab { Posetioci, Autori, Knjige }
+
     private readonly Kontroleri _kontroleri;
+
     public ObservableCollection<PosetilacDTO> Posetioci { get; } = new ObservableCollection<PosetilacDTO>();
     public ObservableCollection<AutorDTO> Autori { get; } = new ObservableCollection<AutorDTO>();
     public ObservableCollection<KnjigaDTO> Knjige { get; } = new ObservableCollection<KnjigaDTO>();
@@ -26,18 +30,23 @@ public partial class GlavniProzor : Window, IObserver
         InitializeComponent();
         DataContext = this;
         _kontroleri = kontroleri;
+
         Width = SystemParameters.PrimaryScreenWidth * 0.75;
         Height = SystemParameters.PrimaryScreenHeight * 0.75;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
         PodesiStatusnuTraku();
         PodesiKomande();
+
         _kontroleri.Posetioci.Subscribe(this);
         _kontroleri.Autori.Subscribe(this);
         _kontroleri.Knjige.Subscribe(this);
         Update();
+
         Closing += (sender, e) => _kontroleri.SacuvajSve();
     }
+
+    
     public void Update()
     {
         Posetioci.Clear();
@@ -59,14 +68,17 @@ public partial class GlavniProzor : Window, IObserver
         }
     }
 
+
     private void PodesiKomande()
     {
+        
         CommandBindings.Add(new CommandBinding(Komande.Novo, (sender, e) => NoviEntitet()));
         CommandBindings.Add(new CommandBinding(Komande.Izmeni, (sender, e) => IzmeniEntitet(),
             (sender, e) => e.CanExecute = IzabraniEntitet() != null));
         CommandBindings.Add(new CommandBinding(Komande.Obrisi, (sender, e) => ObrisiEntitet(),
             (sender, e) => e.CanExecute = IzabraniEntitet() != null));
         CommandBindings.Add(new CommandBinding(Komande.Pretrazi, (sender, e) => Pretrazi()));
+
         CommandBindings.Add(new CommandBinding(Komande.Sacuvaj, (sender, e) => Sacuvaj()));
         CommandBindings.Add(new CommandBinding(Komande.OtvoriPosetioce, (sender, e) => tcEntiteti.SelectedItem = tabPosetioci));
         CommandBindings.Add(new CommandBinding(Komande.OtvoriAutore, (sender, e) => tcEntiteti.SelectedItem = tabAutori));
@@ -76,12 +88,14 @@ public partial class GlavniProzor : Window, IObserver
         CommandBindings.Add(new CommandBinding(Komande.OProgramu, (sender, e) => PrikaziOProgramu()));
     }
 
+
     private void Sacuvaj()
     {
         _kontroleri.SacuvajSve();
         MessageBox.Show(this, "Trenutno stanje aplikacije je sačuvano.", "Save",
             MessageBoxButton.OK, MessageBoxImage.Information);
     }
+
     private void OtvoriIzdavace()
     {
         IzdavaciProzor prozor = new IzdavaciProzor(_kontroleri.Izdavaci) { Owner = this };
@@ -115,6 +129,7 @@ public partial class GlavniProzor : Window, IObserver
         }
         return Tab.Posetioci;
     }
+
     private object? IzabraniEntitet()
     {
         switch (AktivniTab())
@@ -125,6 +140,7 @@ public partial class GlavniProzor : Window, IObserver
         }
     }
 
+    
     private void NoviEntitet()
     {
         switch (AktivniTab())
@@ -140,10 +156,19 @@ public partial class GlavniProzor : Window, IObserver
                 break;
         }
     }
+
+   
     private void IzmeniEntitet()
     {
         switch (AktivniTab())
         {
+            case Tab.Posetioci:
+                Posetilac? posetilac = IzabraniPosetilac != null ? _kontroleri.Posetioci.GetById(IzabraniPosetilac.Id) : null;
+                if (posetilac != null)
+                {
+                    new PosetilacDialog(_kontroleri.Posetioci, posetilac) { Owner = this }.ShowDialog();
+                }
+                break;
             case Tab.Autori:
                 Autor? autor = IzabraniAutor != null ? _kontroleri.Autori.GetById(IzabraniAutor.Id) : null;
                 if (autor != null)
@@ -151,11 +176,16 @@ public partial class GlavniProzor : Window, IObserver
                     new AutorDialog(_kontroleri.Autori, autor) { Owner = this }.ShowDialog();
                 }
                 break;
-            default:
-                PrikaziNijeImplementirano();
+            case Tab.Knjige:
+                Knjiga? knjiga = IzabranaKnjiga != null ? _kontroleri.Knjige.GetById(IzabranaKnjiga.Id) : null;
+                if (knjiga != null)
+                {
+                    new KnjigaDialog(_kontroleri.Knjige, _kontroleri.Autori, knjiga) { Owner = this }.ShowDialog();
+                }
                 break;
         }
     }
+
     private void ObrisiEntitet()
     {
         switch (AktivniTab())
@@ -168,22 +198,26 @@ public partial class GlavniProzor : Window, IObserver
 
     private void Pretrazi()
     {
-       
+      
         MessageBox.Show(this, "Pretraga entiteta biće dostupna u narednoj fazi projekta (8.19).",
             "Pretraga", MessageBoxButton.OK, MessageBoxImage.Information);
     }
+
     private void PrikaziNijeImplementirano()
     {
         MessageBox.Show(this, "Ova funkcionalnost za izabrani tab još nije implementirana.",
             "Sajam knjiga", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
+
     private void PodesiStatusnuTraku()
     {
         OsveziVremeIDatum();
+
         _sat.Interval = TimeSpan.FromSeconds(1);
         _sat.Tick += (sender, e) => OsveziVremeIDatum();
         _sat.Start();
+
         tcEntiteti.SelectionChanged += TabPromenjen;
         OsveziNazivTaba();
     }
@@ -197,6 +231,7 @@ public partial class GlavniProzor : Window, IObserver
 
     private void TabPromenjen(object sender, SelectionChangedEventArgs e)
     {
+        
         if (!ReferenceEquals(e.Source, tcEntiteti))
         {
             return;
