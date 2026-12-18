@@ -46,7 +46,7 @@ public partial class GlavniProzor : Window, IObserver
         Closing += (sender, e) => _kontroleri.SacuvajSve();
     }
 
-
+    
     public void Update()
     {
         Posetioci.Clear();
@@ -157,6 +157,7 @@ public partial class GlavniProzor : Window, IObserver
         }
     }
 
+   
     private void IzmeniEntitet()
     {
         switch (AktivniTab())
@@ -175,8 +176,12 @@ public partial class GlavniProzor : Window, IObserver
                     new AutorDialog(_kontroleri.Autori, autor) { Owner = this }.ShowDialog();
                 }
                 break;
-            default:
-                PrikaziNijeImplementirano();
+            case Tab.Knjige:
+                Knjiga? knjiga = IzabranaKnjiga != null ? _kontroleri.Knjige.GetById(IzabranaKnjiga.Id) : null;
+                if (knjiga != null)
+                {
+                    new KnjigaDialog(_kontroleri.Knjige, _kontroleri.Autori, knjiga) { Owner = this }.ShowDialog();
+                }
                 break;
         }
     }
@@ -193,7 +198,7 @@ public partial class GlavniProzor : Window, IObserver
 
     private void Pretrazi()
     {
-        
+      
         MessageBox.Show(this, "Pretraga entiteta biće dostupna u narednoj fazi projekta (8.19).",
             "Pretraga", MessageBoxButton.OK, MessageBoxImage.Information);
     }
