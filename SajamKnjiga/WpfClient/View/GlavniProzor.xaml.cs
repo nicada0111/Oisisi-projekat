@@ -7,12 +7,16 @@ using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Observer;
 using SajamKnjiga.Core.Utils;
 using SajamKnjiga.WpfClient.DTO;
+
 namespace SajamKnjiga.WpfClient.View;
+
 
 public partial class GlavniProzor : Window, IObserver
 {
     private enum Tab { Posetioci, Autori, Knjige }
+
     private readonly Kontroleri _kontroleri;
+
     public ObservableCollection<PosetilacDTO> Posetioci { get; } = new ObservableCollection<PosetilacDTO>();
     public ObservableCollection<AutorDTO> Autori { get; } = new ObservableCollection<AutorDTO>();
     public ObservableCollection<KnjigaDTO> Knjige { get; } = new ObservableCollection<KnjigaDTO>();
@@ -27,18 +31,23 @@ public partial class GlavniProzor : Window, IObserver
         InitializeComponent();
         DataContext = this;
         _kontroleri = kontroleri;
+
         Width = SystemParameters.PrimaryScreenWidth * 0.75;
         Height = SystemParameters.PrimaryScreenHeight * 0.75;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
         PodesiStatusnuTraku();
         PodesiKomande();
+
         _kontroleri.Posetioci.Subscribe(this);
         _kontroleri.Autori.Subscribe(this);
         _kontroleri.Knjige.Subscribe(this);
         Update();
+
         Closing += (sender, e) => _kontroleri.SacuvajSve();
     }
+
+
     public void Update()
     {
         Posetioci.Clear();
@@ -60,8 +69,10 @@ public partial class GlavniProzor : Window, IObserver
         }
     }
 
+
     private void PodesiKomande()
     {
+        
         CommandBindings.Add(new CommandBinding(Komande.Novo, (sender, e) => NoviEntitet()));
         CommandBindings.Add(new CommandBinding(Komande.Izmeni, (sender, e) => IzmeniEntitet(),
             (sender, e) => e.CanExecute = IzabraniEntitet() != null));
@@ -77,12 +88,15 @@ public partial class GlavniProzor : Window, IObserver
         CommandBindings.Add(new CommandBinding(Komande.Zatvori, (sender, e) => Close()));
         CommandBindings.Add(new CommandBinding(Komande.OProgramu, (sender, e) => PrikaziOProgramu()));
     }
+
+
     private void Sacuvaj()
     {
         _kontroleri.SacuvajSve();
         MessageBox.Show(this, "Trenutno stanje aplikacije je sačuvano.", "Save",
             MessageBoxButton.OK, MessageBoxImage.Information);
     }
+
     private void OtvoriIzdavace()
     {
         IzdavaciProzor prozor = new IzdavaciProzor(_kontroleri.Izdavaci) { Owner = this };
@@ -103,6 +117,7 @@ public partial class GlavniProzor : Window, IObserver
             "glavni prozor i traku sa alatkama.";
         MessageBox.Show(this, tekst, "About", MessageBoxButton.OK, MessageBoxImage.Information);
     }
+
     private Tab AktivniTab()
     {
         if (tcEntiteti.SelectedItem == tabAutori)
@@ -115,6 +130,7 @@ public partial class GlavniProzor : Window, IObserver
         }
         return Tab.Posetioci;
     }
+
     private object? IzabraniEntitet()
     {
         switch (AktivniTab())
@@ -124,6 +140,8 @@ public partial class GlavniProzor : Window, IObserver
             default: return IzabraniPosetilac;
         }
     }
+
+    
     private void NoviEntitet()
     {
         switch (AktivniTab())
@@ -139,6 +157,8 @@ public partial class GlavniProzor : Window, IObserver
                 break;
         }
     }
+
+    
     private void IzmeniEntitet()
     {
         switch (AktivniTab())
@@ -166,21 +186,38 @@ public partial class GlavniProzor : Window, IObserver
                 break;
         }
     }
+
+    
     private void ObrisiEntitet()
     {
         switch (AktivniTab())
         {
+            case Tab.Posetioci:
+                ObrisiPosetioca();
+                break;
             case Tab.Autori:
                 ObrisiAutora();
                 break;
             case Tab.Knjige:
                 ObrisiKnjigu();
                 break;
-            default:
-                PrikaziNijeImplementirano();
-                break;
         }
     }
+
+    private void ObrisiPosetioca()
+    {
+        if (IzabraniPosetilac == null)
+        {
+            return;
+        }
+        int id = IzabraniPosetilac.Id;
+        string sta = $"posetioca {IzabraniPosetilac.Ime} {IzabraniPosetilac.Prezime}";
+        if (PotvrdiBrisanje(sta, _kontroleri.Posetioci.GetPosledicaBrisanja(id), "Brisanje posetioca"))
+        {
+            Izvrsi(() => _kontroleri.Posetioci.Obrisi(id));
+        }
+    }
+
     private void ObrisiAutora()
     {
         if (IzabraniAutor == null)
@@ -206,6 +243,8 @@ public partial class GlavniProzor : Window, IObserver
             Izvrsi(() => _kontroleri.Knjige.Obrisi(id));
         }
     }
+
+    
     private bool PotvrdiBrisanje(string sta, List<string> posledice, string naslov)
     {
         string poruka = $"Da li ste sigurni da želite da obrišete {sta}?";
@@ -216,6 +255,7 @@ public partial class GlavniProzor : Window, IObserver
         return MessageBox.Show(this, poruka, naslov, MessageBoxButton.YesNo,
             MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
     }
+
     private void Izvrsi(Action akcija)
     {
         try
@@ -233,17 +273,16 @@ public partial class GlavniProzor : Window, IObserver
         MessageBox.Show(this, "Pretraga entiteta biće dostupna u narednoj fazi projekta (8.19).",
             "Pretraga", MessageBoxButton.OK, MessageBoxImage.Information);
     }
-    private void PrikaziNijeImplementirano()
-    {
-        MessageBox.Show(this, "Ova funkcionalnost za izabrani tab još nije implementirana.",
-            "Sajam knjiga", MessageBoxButton.OK, MessageBoxImage.Information);
-    }
+
+
     private void PodesiStatusnuTraku()
     {
         OsveziVremeIDatum();
+
         _sat.Interval = TimeSpan.FromSeconds(1);
         _sat.Tick += (sender, e) => OsveziVremeIDatum();
         _sat.Start();
+
         tcEntiteti.SelectionChanged += TabPromenjen;
         OsveziNazivTaba();
     }
@@ -257,12 +296,14 @@ public partial class GlavniProzor : Window, IObserver
 
     private void TabPromenjen(object sender, SelectionChangedEventArgs e)
     {
+        
         if (!ReferenceEquals(e.Source, tcEntiteti))
         {
             return;
         }
         OsveziNazivTaba();
     }
+
     private void OsveziNazivTaba()
     {
         if (tcEntiteti.SelectedItem is TabItem tab)
