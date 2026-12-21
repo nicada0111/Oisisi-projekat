@@ -3,9 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Novi autor" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-    <!-- Sva polja su vezana za svojstva DTO objekta Autor (DataContext = this).
-         ValidatesOnDataErrors=True: WPF pita DTO (IDataErrorInfo) da li je vrednost ispravna,
-         a greška se prikazuje ispod polja (ValidacioniSablon iz App.xaml). -->
+    
     <StackPanel Margin="16">
         <StackPanel Orientation="Horizontal">
             <GroupBox Header="Lični podaci" Padding="8">
@@ -32,7 +30,7 @@
                              Text="{Binding Autor.Prezime, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                              Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
 
-                    <!-- DatePicker za unos datuma (napomena uz 8.10) -->
+                    
                     <Label Grid.Row="2" Grid.Column="0" Content="Datum rođenja *" />
                     <DatePicker x:Name="dpDatumRodjenja" Grid.Row="2" Grid.Column="1" Margin="0,3,0,16"
                                 SelectedDate="{Binding Autor.DatumRodjenja, ValidatesOnDataErrors=True}"
@@ -89,7 +87,7 @@
             </GroupBox>
         </StackPanel>
 
-        <!-- Potvrdi je aktivno samo kada su sva polja ispravna (IsValid iz DTO-a) -->
+        
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
             <Button Content="Odustani" Width="90" Margin="0,0,8,0" IsCancel="True" />
             <Button Content="Potvrdi" Width="90" IsDefault="True"

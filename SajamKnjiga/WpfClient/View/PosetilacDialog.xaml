@@ -3,10 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Novi posetilac" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-    <!-- Sva polja su vezana za svojstva DTO objekta Posetilac (DataContext = this).
-         ValidatesOnDataErrors=True: WPF pita DTO (IDataErrorInfo) da li je vrednost ispravna,
-         a greška se prikazuje ispod polja (ValidacioniSablon iz App.xaml).
-         8.11: dijalog ima tabove Informacije, Kupljene i Želje; kod dodavanja se vidi samo Informacije. -->
+    
     <TabControl x:Name="tcPosetilac" Margin="8">
         <TabItem x:Name="tabInformacije" Header="Informacije">
             <StackPanel Margin="8">
@@ -40,7 +37,7 @@
                                      Text="{Binding Posetilac.Prezime, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                      Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
 
-                            <!-- DatePicker za unos datuma (napomena uz 8.10) -->
+                           
                             <Label Grid.Row="3" Grid.Column="0" Content="Datum rođenja *" />
                             <DatePicker x:Name="dpDatumRodjenja" Grid.Row="3" Grid.Column="1" Margin="0,3,0,16"
                                         SelectedDate="{Binding Posetilac.DatumRodjenja, ValidatesOnDataErrors=True}"
@@ -59,7 +56,7 @@
                                      Text="{Binding Posetilac.TrenutnaGodinaClanstva, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                                      Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
 
-                            <!-- ComboBox za izbor statusa: bira se tekst ("Redovan" / "VIP") iz liste Statusi -->
+                            
                             <Label Grid.Row="7" Grid.Column="0" Content="Status *" />
                             <ComboBox Grid.Row="7" Grid.Column="1" Margin="0,3,0,16"
                                       ItemsSource="{Binding Statusi}"
@@ -100,7 +97,7 @@
                     </GroupBox>
                 </StackPanel>
 
-                <!-- Potvrdi je aktivno samo kada su sva polja ispravna (IsValid iz DTO-a) -->
+                
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
                     <Button Content="Odustani" Width="90" Margin="0,0,8,0" IsCancel="True" />
                     <Button Content="Potvrdi" Width="90" IsDefault="True"
@@ -109,7 +106,7 @@
             </StackPanel>
         </TabItem>
 
-        <!-- Kupljene knjige posetioca (detaljnije u 8.13) -->
+        
         <TabItem x:Name="tabKupljene" Header="Kupljene">
             <DataGrid x:Name="dgKupljene" Margin="8" AutoGenerateColumns="False" IsReadOnly="True"
                       CanUserAddRows="False" CanUserDeleteRows="False" ItemsSource="{Binding Kupljene}">
@@ -122,7 +119,7 @@
             </DataGrid>
         </TabItem>
 
-        <!-- Knjige na listi želja posetioca (detaljnije u 8.16) -->
+        
         <TabItem x:Name="tabZelje" Header="Želje">
             <DataGrid x:Name="dgZelje" Margin="8" AutoGenerateColumns="False" IsReadOnly="True"
                       CanUserAddRows="False" CanUserDeleteRows="False" ItemsSource="{Binding Zelje}">

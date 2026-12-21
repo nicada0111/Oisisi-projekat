@@ -70,7 +70,7 @@ public class DataContext
         }
     }
 
-    /// <summary>Posetilac -> adresa i lista želja, i obrnuto: knjiga -> posetioci koji je imaju na listi želja.</summary>
+    
     private void PoveziPosetioce()
     {
         foreach (var knjiga in Knjige.GetAll())
@@ -94,7 +94,7 @@ public class DataContext
         }
     }
 
-    /// <summary>Kupovina -> posetilac i knjiga; posetilac -> njegove kupovine; knjiga -> posetioci koji su je kupili.</summary>
+    
     private void PoveziKupovine()
     {
         foreach (var posetilac in Posetioci.GetAll())
@@ -120,9 +120,7 @@ public class DataContext
         }
     }
 
-    /// <summary>
-    /// Knjiga -> izdavač; izdavač -> šef, knjige koje je izdao i autori tih knjiga.
-    /// </summary>
+    
     private void PoveziIzdavace()
     {
         foreach (var knjiga in Knjige.GetAll())
@@ -138,10 +136,10 @@ public class DataContext
         }
     }
 
-    /// <summary>Upisuje sve entitete u njihove datoteke (poziva se pri zatvaranju aplikacije).</summary>
+    
     public void SacuvajSve()
     {
-        // Snimanje ne menja podatke, pa se posmatrači ne obaveštavaju.
+        
         Adrese.SnimiDatoteku();
         Autori.SnimiDatoteku();
         Knjige.SnimiDatoteku();

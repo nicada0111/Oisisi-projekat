@@ -3,8 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Novi izdavač" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-    <!-- Polja su vezana za svojstva DTO objekta Izdavac (DataContext = this).
-         ValidatesOnDataErrors=True: WPF pita DTO (IDataErrorInfo) da li je vrednost ispravna. -->
+    
     <Grid Margin="16">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
@@ -33,7 +32,7 @@
                   SelectedValuePath="Id" SelectedValue="{Binding Izdavac.SefId}"
                   ToolTip="Šef mora biti autor sa najmanje 5 godina iskustva" />
 
-        <!-- Potvrdi je aktivno samo kada su sva polja ispravna (IsValid iz DTO-a) -->
+        
         <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="0,12,0,0">
             <Button Content="Odustani" Width="90" Margin="0,0,8,0" IsCancel="True" />

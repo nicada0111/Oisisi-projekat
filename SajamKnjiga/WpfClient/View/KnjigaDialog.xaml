@@ -3,8 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Nova knjiga" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-    <!-- Polja su vezana za svojstva DTO objekta Knjiga (DataContext = this).
-         ValidatesOnDataErrors=True: WPF pita DTO (IDataErrorInfo) da li je vrednost ispravna. -->
+    
     <StackPanel Margin="16">
         <StackPanel Orientation="Horizontal">
             <GroupBox Header="Knjiga" Padding="8">
@@ -47,7 +46,7 @@
                              Text="{Binding Knjiga.BrojStrana, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                              Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
 
-                    <!-- Izdavač: SelectedValue (Id izabranog izdavača) se upisuje u Knjiga.IzdavacId -->
+                    
                     <Label Grid.Row="6" Grid.Column="0" Content="Izdavač" />
                     <ComboBox Grid.Row="6" Grid.Column="1" Margin="0,3"
                               ItemsSource="{Binding Izdavaci}" DisplayMemberPath="Naziv"
@@ -59,8 +58,7 @@
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="Označite jednog ili više autora (bar jedan je obavezan)."
                                TextWrapping="Wrap" Margin="0,0,0,6" />
-                    <!-- SelectedItems ListBox-a ne može da se veže Binding-om, pa se izbor prenosi u DTO u kodu
-                         (metoda AutoriPromenjeni u KnjigaDialog.xaml.cs). -->
+                    
                     <ListBox x:Name="lbAutori" Height="300" SelectionMode="Multiple"
                              ItemsSource="{Binding Autori}" DisplayMemberPath="ImePrezime"
                              SelectionChanged="AutoriPromenjeni" />
@@ -68,7 +66,7 @@
             </GroupBox>
         </StackPanel>
 
-        <!-- Potvrdi je aktivno samo kada su sva polja ispravna (IsValid iz DTO-a) -->
+        
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
             <Button Content="Odustani" Width="90" Margin="0,0,8,0" IsCancel="True" />
             <Button Content="Potvrdi" Width="90" IsDefault="True"

@@ -4,12 +4,10 @@
         xmlns:local="clr-namespace:SajamKnjiga.WpfClient"
         Title="Sajam knjiga" MinWidth="700" MinHeight="450">
 
-    <!-- DockPanel: elementi sa DockPanel.Dock se lepe uz ivice, a poslednji (TabControl) popunjava ostatak. -->
+    
     <DockPanel>
 
-        <!-- Traka sa menijima (8.6). Stavke koriste iste komande kao Toolbar, pa se prečica
-             (npr. Ctrl+N) automatski ispisuje desno od naziva stavke. Donja crta (_File) je
-             prečica sa Alt tasterom (Alt+F). -->
+        
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_File">
                 <MenuItem Header="_New" Command="{x:Static local:Komande.Novo}">
@@ -75,8 +73,7 @@
             </MenuItem>
         </Menu>
 
-        <!-- Traka sa alatkama (8.7): Novo, Izmeni, Obriši, polje i dugme za pretragu.
-             Ikonice su znakovi fonta "Segoe MDL2 Assets" koji postoji na Windows-u 10 i 11. -->
+        
         <ToolBarTray DockPanel.Dock="Top" IsLocked="True">
             <ToolBar>
                 <Button Command="{x:Static local:Komande.Novo}" ToolTip="Novi entitet (Ctrl+N)">
@@ -99,8 +96,7 @@
             </ToolBar>
         </ToolBarTray>
 
-        <!-- Statusna traka (8.8): naziv aplikacije, naziv otvorenog taba, vreme i datum.
-             StatusBar slaže stavke kao DockPanel, pa poslednja stavka zauzima ostatak i poravnata je desno. -->
+        
         <StatusBar DockPanel.Dock="Bottom">
             <StatusBarItem x:Name="sbiAplikacija" Content="Sajam knjiga" />
             <Separator />
@@ -113,10 +109,10 @@
             </StatusBarItem>
         </StatusBar>
 
-        <!-- Centralni panel sa tabovima (8.5) -->
+        
         <TabControl x:Name="tcEntiteti" Margin="4">
             <TabItem x:Name="tabPosetioci" Header="Posetioci">
-                <!-- 8.9: broj članske karte, ime, prezime, adresa, status -->
+               
                 <DataGrid x:Name="dgPosetioci" AutoGenerateColumns="False" IsReadOnly="True"
                           SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
                           ItemsSource="{Binding Posetioci}" SelectedItem="{Binding IzabraniPosetilac}">
@@ -130,9 +126,7 @@
                 </DataGrid>
             </TabItem>
             <TabItem x:Name="tabAutori" Header="Autori">
-                <!-- 8.9: ime, prezime, broj lične karte, datum rođenja, e-mail.
-                     ItemsSource je kolekcija AutorDTO objekata iz prozora (DataContext = this),
-                     a SelectedItem se upisuje u svojstvo IzabraniAutor. -->
+                
                 <DataGrid x:Name="dgAutori" AutoGenerateColumns="False" IsReadOnly="True"
                           SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
                           ItemsSource="{Binding Autori}" SelectedItem="{Binding IzabraniAutor}">
@@ -146,7 +140,7 @@
                 </DataGrid>
             </TabItem>
             <TabItem x:Name="tabKnjige" Header="Knjige">
-                <!-- 8.9: ISBN, naziv, cena, godina izdanja, žanr -->
+                
                 <DataGrid x:Name="dgKnjige" AutoGenerateColumns="False" IsReadOnly="True"
                           SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
                           ItemsSource="{Binding Knjige}" SelectedItem="{Binding IzabranaKnjiga}">

@@ -11,7 +11,7 @@
             <Button Content="Zatvori" Width="90" IsCancel="True" />
         </StackPanel>
 
-        <!-- Tabela je vezana za kolekciju IzdavacDTO objekata (DataContext = this) -->
+        
         <DataGrid x:Name="dgIzdavaci" AutoGenerateColumns="False" IsReadOnly="True"
                   SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
                   ItemsSource="{Binding Izdavaci}" SelectedItem="{Binding IzabraniIzdavac}">
