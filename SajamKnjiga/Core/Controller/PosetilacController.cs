@@ -110,6 +110,11 @@ public class PosetilacController
         _posetilacService.DodajNaListuZelja(posetilacId, knjigaId);
     }
 
+    public void UkloniSaListeZelja(int posetilacId, int knjigaId)
+    {
+        _posetilacService.UkloniSaListeZelja(posetilacId, knjigaId);
+    }
+
     public void PonistiKupovinu(int kupovinaId)
     {
         _kupovinaService.Ponisti(kupovinaId);

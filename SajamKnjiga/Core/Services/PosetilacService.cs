@@ -78,6 +78,21 @@ public class PosetilacService
         _context.PoveziEntitete();
     }
 
+    public void UkloniSaListeZelja(int posetilacId, int knjigaId)
+    {
+        Posetilac? posetilac = _context.Posetioci.GetById(posetilacId);
+        if (posetilac == null)
+        {
+            throw new ValidacijaException($"Posetilac sa ID-jem {posetilacId} ne postoji.");
+        }
+        if (!posetilac.ListaZeljaIds.Remove(knjigaId))
+        {
+            throw new ValidacijaException("Knjiga se ne nalazi na listi želja posetioca.");
+        }
+        _context.Posetioci.Save();
+        _context.PoveziEntitete();
+    }
+
     public Posetilac Dodaj(Posetilac posetilac)
     {
         Validiraj(posetilac);
