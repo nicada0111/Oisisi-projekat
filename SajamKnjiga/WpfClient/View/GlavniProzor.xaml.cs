@@ -26,6 +26,8 @@ public partial class GlavniProzor : Window, IObserver
     public KnjigaDTO? IzabranaKnjiga { get; set; }
     private readonly DispatcherTimer _sat = new DispatcherTimer();
     private string _upitPosetilaca = string.Empty;
+    private string _upitAutora = string.Empty;
+    private string _upitKnjiga = string.Empty;
 
     public GlavniProzor(Kontroleri kontroleri)
     {
@@ -68,7 +70,7 @@ public partial class GlavniProzor : Window, IObserver
     private void OsveziAutore()
     {
         Autori.Clear();
-        foreach (Autor autor in _kontroleri.Autori.GetAll())
+        foreach (Autor autor in _kontroleri.Autori.Pretrazi(_upitAutora))
         {
             Autori.Add(new AutorDTO(autor));
         }
@@ -77,7 +79,7 @@ public partial class GlavniProzor : Window, IObserver
     private void OsveziKnjige()
     {
         Knjige.Clear();
-        foreach (Knjiga knjiga in _kontroleri.Knjige.GetAll())
+        foreach (Knjiga knjiga in _kontroleri.Knjige.Pretrazi(_upitKnjiga))
         {
             Knjige.Add(new KnjigaDTO(knjiga));
         }
@@ -297,16 +299,37 @@ public partial class GlavniProzor : Window, IObserver
                         "Pretraga", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 break;
-            default:
-                MessageBox.Show(this, "Pretraga autora i knjiga biće dostupna u narednom koraku.",
-                    "Pretraga", MessageBoxButton.OK, MessageBoxImage.Information);
+            case Tab.Autori:
+                _upitAutora = upit;
+                OsveziAutore();
+                if (Autori.Count == 0 && upit.Length > 0)
+                {
+                    MessageBox.Show(this, "Nijedan autor ne odgovara upitu." + Environment.NewLine +
+                        "Upit: prezime / prezime, ime.",
+                        "Pretraga", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                break;
+            case Tab.Knjige:
+                _upitKnjiga = upit;
+                OsveziKnjige();
+                if (Knjige.Count == 0 && upit.Length > 0)
+                {
+                    MessageBox.Show(this, "Nijedna knjiga ne odgovara upitu." + Environment.NewLine +
+                        "Upit: deo naziva ili deo ISBN broja.",
+                        "Pretraga", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
                 break;
         }
     }
 
     private string UpitAktivnogTaba()
     {
-        return AktivniTab() == Tab.Posetioci ? _upitPosetilaca : string.Empty;
+        switch (AktivniTab())
+        {
+            case Tab.Autori: return _upitAutora;
+            case Tab.Knjige: return _upitKnjiga;
+            default: return _upitPosetilaca;
+        }
     }
 
     private void Pretraga_KeyDown(object sender, KeyEventArgs e)

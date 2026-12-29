@@ -76,4 +76,43 @@ public static class Pretraga
                                             && Sadrzi(p.Prezime, reci[2])).ToList();
         }
     }
+
+    public static List<Autor> FiltrirajAutore(IEnumerable<Autor> autori, string? upit)
+    {
+        if (JePrazanUpit(upit))
+        {
+            return autori.ToList();
+        }
+
+        List<string> reci = RazdvojiUpit(upit);
+        if (reci.Count > 2 || reci[0].Length == 0)
+        {
+            return new List<Autor>();
+        }
+
+        if (reci.Count == 1)
+        {
+            return autori.Where(a => Sadrzi(a.Prezime, reci[0])).ToList();
+        }
+        return autori.Where(a => Sadrzi(a.Prezime, reci[0]) && Sadrzi(a.Ime, reci[1])).ToList();
+    }
+
+    public static List<Knjiga> FiltrirajKnjige(IEnumerable<Knjiga> knjige, string? upit)
+    {
+        if (JePrazanUpit(upit))
+        {
+            return knjige.ToList();
+        }
+
+        string deo = Normalizuj(upit);
+        string deoIsbn = BezCrtica(deo);
+        return knjige.Where(k => Sadrzi(k.Naziv, deo)
+                                 || (deoIsbn.Length > 0 && BezCrtica(Normalizuj(k.Isbn)).Contains(deoIsbn)))
+                     .ToList();
+    }
+
+    private static string BezCrtica(string tekst)
+    {
+        return tekst.Replace("-", string.Empty).Replace(" ", string.Empty);
+    }
 }
