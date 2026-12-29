@@ -106,15 +106,15 @@ public partial class GlavniProzor : Window, IObserver
     private void PrikaziOProgramu()
     {
         string tekst =
-            "Sajam knjiga, verzija 2.0" + Environment.NewLine +
+            "Sajam knjiga, verzija 3.0" + Environment.NewLine +
             "Informacioni sistem uprave sajma knjiga - desktop aplikacija za referenta sajma " +
             "za evidenciju posetilaca, autora, knjiga, izdavača i kupovina." + Environment.NewLine +
             Environment.NewLine +
             "Autori:" + Environment.NewLine +
-            "Student1 - [Ime Prezime], student [smer i godina]. Radila posetioce, kupovine, izdavače, " +
-            "meni i statusnu traku." + Environment.NewLine +
-            "Student2 - [Ime Prezime], student [smer i godina]. Radila autore, knjige, adrese, " +
-            "glavni prozor i traku sa alatkama.";
+            "Danica Djokic - studentkinja Fakulteta tehničkih nauka u Novom Sadu. Radila posetioce, " +
+            "kupovine, izdavače, meni i statusnu traku." + Environment.NewLine +
+            "Andrijana Cvrkota - studentkinja Fakulteta tehničkih nauka u Novom Sadu. Radila autore, " +
+            "knjige, adrese, glavni prozor i traku sa alatkama.";
         MessageBox.Show(this, tekst, "About", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
