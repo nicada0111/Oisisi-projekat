@@ -116,6 +116,7 @@ public partial class PosetilacDialog : Window
     private void Zelje_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         btnObrisiZelju.IsEnabled = dgZelje.SelectedItem != null;
+        btnKupovina.IsEnabled = dgZelje.SelectedItem != null;
     }
 
     private void ObrisiZelju_Click(object sender, RoutedEventArgs e)
@@ -130,6 +131,20 @@ public partial class PosetilacDialog : Window
             return;
         }
         Izvrsi(() => _posetilacController.UkloniSaListeZelja(Posetilac.Id, knjiga.Id));
+    }
+
+    private void Kupovina_Click(object sender, RoutedEventArgs e)
+    {
+        if (dgZelje.SelectedItem is not KnjigaDTO knjiga)
+        {
+            return;
+        }
+        KupovinaDialog dijalog = new KupovinaDialog(_posetilacController, Posetilac.Id, knjiga) { Owner = this };
+        if (dijalog.ShowDialog() == true)
+        {
+            OsveziListe();
+            tcPosetilac.SelectedItem = tabKupljene;
+        }
     }
 
     private void Izvrsi(Action akcija)

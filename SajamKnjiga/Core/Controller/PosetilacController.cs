@@ -115,6 +115,11 @@ public class PosetilacController
         _posetilacService.UkloniSaListeZelja(posetilacId, knjigaId);
     }
 
+    public Kupovina UpisiKupovinu(Kupovina kupovina)
+    {
+        return _kupovinaService.Dodaj(kupovina);
+    }
+
     public void PonistiKupovinu(int kupovinaId)
     {
         _kupovinaService.Ponisti(kupovinaId);
