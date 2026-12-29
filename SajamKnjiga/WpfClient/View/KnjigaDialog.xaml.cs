@@ -66,6 +66,21 @@ public partial class KnjigaDialog : Window
         OsveziAutora();
     }
 
+    private void UkloniAutora_Click(object sender, RoutedEventArgs e)
+    {
+        if (Knjiga.AutoriIds.Count == 0)
+        {
+            return;
+        }
+        string poruka = $"Da li želite da uklonite autora {Knjiga.AutoriTekst} sa knjige?";
+        if (!PotvrdaDialog.Pitaj(this, "Uklanjanje autora sa knjige", poruka))
+        {
+            return;
+        }
+        Knjiga.PostaviAutore(new List<int>(), string.Empty);
+        OsveziAutora();
+    }
+
     private void Potvrdi_Click(object sender, RoutedEventArgs e)
     {
         if (!Knjiga.IsValid)

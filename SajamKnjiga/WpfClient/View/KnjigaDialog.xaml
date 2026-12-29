@@ -56,7 +56,8 @@
                     <Label Grid.Row="7" Grid.Column="0" Content="Autor *" />
                     <DockPanel Grid.Row="7" Grid.Column="1" Margin="0,3,0,16">
                         <Button x:Name="btnUkloniAutora" DockPanel.Dock="Right" Content="–" Width="26" Margin="4,0,0,0"
-                                ToolTip="Ukloni autora sa knjige" ToolTipService.ShowOnDisabled="True" IsEnabled="False" />
+                                ToolTip="Ukloni autora sa knjige" ToolTipService.ShowOnDisabled="True" IsEnabled="False"
+                                Click="UkloniAutora_Click" />
                         <Button x:Name="btnDodajAutora" DockPanel.Dock="Right" Content="+" Width="26" Margin="4,0,0,0"
                                 ToolTip="Dodaj autora na knjigu" ToolTipService.ShowOnDisabled="True"
                                 Click="DodajAutora_Click" />
