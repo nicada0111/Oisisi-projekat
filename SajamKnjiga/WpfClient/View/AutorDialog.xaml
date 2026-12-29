@@ -103,11 +103,12 @@
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
                     <Button x:Name="btnDodajKnjigu" Content="Dodaj knjigu" Padding="10,2" Margin="0,0,6,0"
                             Click="DodajKnjigu_Click" />
-                    <Button x:Name="btnUkloniKnjigu" Content="Ukloni knjigu" Padding="10,2" IsEnabled="False" />
+                    <Button x:Name="btnUkloniKnjigu" Content="Ukloni knjigu" Padding="10,2" IsEnabled="False"
+                            Click="UkloniKnjigu_Click" />
                 </StackPanel>
                 <DataGrid x:Name="dgKnjige" AutoGenerateColumns="False" IsReadOnly="True"
                           SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
-                          ItemsSource="{Binding Knjige}">
+                          ItemsSource="{Binding Knjige}" SelectionChanged="Knjige_SelectionChanged">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ISBN" Binding="{Binding Isbn}" Width="*" />
                         <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*" />

@@ -96,6 +96,11 @@ public class AutorController
         _autorService.DodajKnjigu(autorId, knjigaId);
     }
 
+    public void UkloniKnjigu(int autorId, int knjigaId)
+    {
+        _autorService.UkloniKnjigu(autorId, knjigaId);
+    }
+
     public List<string> GetPosledicaBrisanja(int id)
     {
         return _autorService.GetPosledicaBrisanja(id);

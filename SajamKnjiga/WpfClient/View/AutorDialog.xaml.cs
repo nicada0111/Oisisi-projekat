@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Controls;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Utils;
@@ -69,6 +70,29 @@ public partial class AutorDialog : Window
         }
         int knjigaId = dijalog.IzabranaKnjigaId.Value;
         Izvrsi(() => _autorController.DodajKnjigu(Autor.Id, knjigaId));
+    }
+
+    private void Knjige_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        btnUkloniKnjigu.IsEnabled = dgKnjige.SelectedItem != null;
+    }
+
+    private void UkloniKnjigu_Click(object sender, RoutedEventArgs e)
+    {
+        if (dgKnjige.SelectedItem is not KnjigaDTO knjiga)
+        {
+            return;
+        }
+        string poruka = $"Da li želite da uklonite knjigu \"{knjiga.Naziv}\" iz spiska knjiga autora {Autor.Ime} {Autor.Prezime}?";
+        if (knjiga.AutoriIds.Count == 1)
+        {
+            poruka += Environment.NewLine + "Knjiga će ostati bez autora.";
+        }
+        if (!PotvrdaDialog.Pitaj(this, "Uklanjanje knjige", poruka))
+        {
+            return;
+        }
+        Izvrsi(() => _autorController.UkloniKnjigu(Autor.Id, knjiga.Id));
     }
 
     private void Izvrsi(Action akcija)

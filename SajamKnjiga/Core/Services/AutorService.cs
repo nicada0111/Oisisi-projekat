@@ -79,6 +79,21 @@ public class AutorService
         _context.PoveziEntitete();
     }
 
+    public void UkloniKnjigu(int autorId, int knjigaId)
+    {
+        Knjiga? knjiga = _context.Knjige.GetById(knjigaId);
+        if (knjiga == null)
+        {
+            throw new ValidacijaException($"Knjiga sa ID-jem {knjigaId} ne postoji.");
+        }
+        if (!knjiga.AutoriIds.Remove(autorId))
+        {
+            throw new ValidacijaException($"Autor nije naveden kao autor knjige \"{knjiga.Naziv}\".");
+        }
+        _context.Knjige.Save();
+        _context.PoveziEntitete();
+    }
+
     public List<string> GetPosledicaBrisanja(int id)
     {
         List<string> posledice = new List<string>();
