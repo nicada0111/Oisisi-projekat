@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Utils;
@@ -70,6 +71,59 @@ public partial class PosetilacDialog : Window
 
         tbProsecnaOcena.Text = "Prosečna ocena: " + posetilac.ProsecnaOcena.ToString("0.00", CultureInfo.InvariantCulture);
         tbUkupnaPotrosnja.Text = "Ukupna potrošnja: " + posetilac.UkupnaPotrosnja.ToString("0.00", CultureInfo.InvariantCulture) + " din";
+    }
+
+    private void Kupljene_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        btnPonistiKupovinu.IsEnabled = dgKupljene.SelectedItem != null;
+    }
+
+    private void PonistiKupovinu_Click(object sender, RoutedEventArgs e)
+    {
+        if (dgKupljene.SelectedItem is not KupovinaDTO kupovina)
+        {
+            return;
+        }
+        string poruka = $"Da li želite da poništite kupovinu knjige \"{kupovina.NazivKnjige}\"?" + Environment.NewLine +
+                        "Knjiga će biti prebačena na listu želja posetioca.";
+        if (!PotvrdaDialog.Pitaj(this, "Poništavanje kupovine", poruka))
+        {
+            return;
+        }
+        Izvrsi(() => _posetilacController.PonistiKupovinu(kupovina.Id));
+    }
+
+    private void DodajZelju_Click(object sender, RoutedEventArgs e)
+    {
+        List<Knjiga> knjige = _posetilacController.GetKnjigeZaListuZelja(Posetilac.Id);
+        if (knjige.Count == 0)
+        {
+            MessageBox.Show(this, "Nema knjiga koje se mogu dodati na listu želja ovog posetioca.", "Lista želja",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        IzborKnjigeDialog dijalog = new IzborKnjigeDialog("Dodavanje knjige na listu želja",
+            $"Izaberite knjigu koju posetilac {Posetilac.Ime} {Posetilac.Prezime} želi da doda na listu želja.",
+            "Dodaj", knjige) { Owner = this };
+        if (dijalog.ShowDialog() != true || dijalog.IzabranaKnjigaId == null)
+        {
+            return;
+        }
+        int knjigaId = dijalog.IzabranaKnjigaId.Value;
+        Izvrsi(() => _posetilacController.DodajNaListuZelja(Posetilac.Id, knjigaId));
+    }
+
+    private void Izvrsi(Action akcija)
+    {
+        try
+        {
+            akcija();
+        }
+        catch (ValidacijaException ex)
+        {
+            MessageBox.Show(this, ex.Message, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        OsveziListe();
     }
 
     private void Potvrdi_Click(object sender, RoutedEventArgs e)

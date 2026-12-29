@@ -40,6 +40,44 @@ public class PosetilacService
 
    
 
+    public List<Knjiga> GetKnjigeZaListuZelja(int posetilacId)
+    {
+        Posetilac? posetilac = _context.Posetioci.GetById(posetilacId);
+        if (posetilac == null)
+        {
+            return new List<Knjiga>();
+        }
+        List<int> kupljene = GetKupljeneKnjigeIds(posetilacId);
+        return _context.Knjige.GetAll()
+            .Where(k => !kupljene.Contains(k.Id) && !posetilac.ListaZeljaIds.Contains(k.Id))
+            .ToList();
+    }
+
+    public void DodajNaListuZelja(int posetilacId, int knjigaId)
+    {
+        Posetilac? posetilac = _context.Posetioci.GetById(posetilacId);
+        if (posetilac == null)
+        {
+            throw new ValidacijaException($"Posetilac sa ID-jem {posetilacId} ne postoji.");
+        }
+        if (_context.Knjige.GetById(knjigaId) == null)
+        {
+            throw new ValidacijaException($"Knjiga sa ID-jem {knjigaId} ne postoji.");
+        }
+        if (GetKupljeneKnjigeIds(posetilacId).Contains(knjigaId))
+        {
+            throw new ValidacijaException("Posetilac je već kupio ovu knjigu.");
+        }
+        if (posetilac.ListaZeljaIds.Contains(knjigaId))
+        {
+            throw new ValidacijaException("Knjiga je već na listi želja posetioca.");
+        }
+
+        posetilac.ListaZeljaIds.Add(knjigaId);
+        _context.Posetioci.Save();
+        _context.PoveziEntitete();
+    }
+
     public Posetilac Dodaj(Posetilac posetilac)
     {
         Validiraj(posetilac);
