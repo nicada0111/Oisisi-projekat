@@ -66,6 +66,27 @@ public class KupovinaService
         return new List<string>();
     }
 
+    public void Ponisti(int id)
+    {
+        Kupovina? kupovina = _context.Kupovine.GetById(id);
+        if (kupovina == null)
+        {
+            throw new ValidacijaException($"Kupovina sa ID-jem {id} ne postoji.");
+        }
+
+        _context.Kupovine.Delete(id);
+
+        Posetilac? posetilac = _context.Posetioci.GetById(kupovina.PosetilacId);
+        bool knjigaPostoji = _context.Knjige.GetById(kupovina.KnjigaId) != null;
+        if (posetilac != null && knjigaPostoji && !posetilac.ListaZeljaIds.Contains(kupovina.KnjigaId))
+        {
+            posetilac.ListaZeljaIds.Add(kupovina.KnjigaId);
+            _context.Posetioci.Save();
+        }
+
+        _context.PoveziEntitete();
+    }
+
     public void Obrisi(int id)
     {
         if (!_context.Kupovine.Delete(id))

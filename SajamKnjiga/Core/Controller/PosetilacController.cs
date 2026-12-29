@@ -10,6 +10,7 @@ public class PosetilacController
 {
     private readonly PosetilacService _posetilacService;
     private readonly AdresaService _adresaService;
+    private readonly KupovinaService _kupovinaService;
     private readonly DataContext _context;
 
     public PosetilacController(DataContext context)
@@ -17,6 +18,7 @@ public class PosetilacController
         _context = context;
         _posetilacService = new PosetilacService(context);
         _adresaService = new AdresaService(context);
+        _kupovinaService = new KupovinaService(context);
     }
 
     public List<Posetilac> GetAll()
@@ -96,6 +98,11 @@ public class PosetilacController
     public void Obrisi(int id)
     {
         _posetilacService.Obrisi(id);
+    }
+
+    public void PonistiKupovinu(int kupovinaId)
+    {
+        _kupovinaService.Ponisti(kupovinaId);
     }
 
 
