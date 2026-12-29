@@ -142,32 +142,58 @@
                 </DockPanel>
             </TabItem>
             <TabItem x:Name="tabAutori" Header="Autori">
-                
-                <DataGrid x:Name="dgAutori" AutoGenerateColumns="False" IsReadOnly="True"
-                          SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
-                          ItemsSource="{Binding Autori}" SelectedItem="{Binding IzabraniAutor}">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*" />
-                        <DataGridTextColumn Header="Prezime" Binding="{Binding Prezime}" Width="*" />
-                        <DataGridTextColumn Header="Broj lične karte" Binding="{Binding BrojLicneKarte}" Width="*" />
-                        <DataGridTextColumn Header="Datum rođenja" Binding="{Binding DatumRodjenja, StringFormat=dd.MM.yyyy}" Width="*" />
-                        <DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="2*" />
-                    </DataGrid.Columns>
-                </DataGrid>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4">
+                        <Button x:Name="btnPrethodnaAutori" Width="32" ToolTip="Prethodna strana"
+                                ToolTipService.ShowOnDisabled="True" Click="PrethodnaAutori_Click">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE76B;" />
+                        </Button>
+                        <TextBlock x:Name="tbStranaAutora" Margin="12,0" VerticalAlignment="Center" />
+                        <Button x:Name="btnSledecaAutori" Width="32" ToolTip="Sledeća strana"
+                                ToolTipService.ShowOnDisabled="True" Click="SledecaAutori_Click">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE76C;" />
+                        </Button>
+                    </StackPanel>
+                    <DataGrid x:Name="dgAutori" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
+                              ItemsSource="{Binding Autori}" SelectedItem="{Binding IzabraniAutor}"
+                              Sorting="SortiranjeAutora">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*" />
+                            <DataGridTextColumn Header="Prezime" Binding="{Binding Prezime}" Width="*" />
+                            <DataGridTextColumn Header="Broj lične karte" Binding="{Binding BrojLicneKarte}" Width="*" CanUserSort="False" />
+                            <DataGridTextColumn Header="Datum rođenja" Binding="{Binding DatumRodjenja, StringFormat=dd.MM.yyyy}" Width="*" CanUserSort="False" />
+                            <DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="2*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
             </TabItem>
             <TabItem x:Name="tabKnjige" Header="Knjige">
-                
-                <DataGrid x:Name="dgKnjige" AutoGenerateColumns="False" IsReadOnly="True"
-                          SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
-                          ItemsSource="{Binding Knjige}" SelectedItem="{Binding IzabranaKnjiga}">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="ISBN" Binding="{Binding Isbn}" Width="*" />
-                        <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*" />
-                        <DataGridTextColumn Header="Cena" Binding="{Binding Cena}" Width="*" />
-                        <DataGridTextColumn Header="Godina izdanja" Binding="{Binding GodinaIzdanja}" Width="*" />
-                        <DataGridTextColumn Header="Žanr" Binding="{Binding Zanr}" Width="*" />
-                    </DataGrid.Columns>
-                </DataGrid>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4">
+                        <Button x:Name="btnPrethodnaKnjige" Width="32" ToolTip="Prethodna strana"
+                                ToolTipService.ShowOnDisabled="True" Click="PrethodnaKnjige_Click">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE76B;" />
+                        </Button>
+                        <TextBlock x:Name="tbStranaKnjiga" Margin="12,0" VerticalAlignment="Center" />
+                        <Button x:Name="btnSledecaKnjige" Width="32" ToolTip="Sledeća strana"
+                                ToolTipService.ShowOnDisabled="True" Click="SledecaKnjige_Click">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE76C;" />
+                        </Button>
+                    </StackPanel>
+                    <DataGrid x:Name="dgKnjige" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
+                              ItemsSource="{Binding Knjige}" SelectedItem="{Binding IzabranaKnjiga}"
+                              Sorting="SortiranjeKnjiga">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ISBN" Binding="{Binding Isbn}" Width="*" />
+                            <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*" />
+                            <DataGridTextColumn Header="Cena" Binding="{Binding Cena}" Width="*" />
+                            <DataGridTextColumn Header="Godina izdanja" Binding="{Binding GodinaIzdanja}" Width="*" />
+                            <DataGridTextColumn Header="Žanr" Binding="{Binding Zanr}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
             </TabItem>
         </TabControl>
 
