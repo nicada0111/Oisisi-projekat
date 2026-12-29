@@ -53,6 +53,47 @@ public class AutorService
         _context.PoveziEntitete();
     }
 
+    public List<Knjiga> GetKnjigeKojeNisuAutorove(int autorId)
+    {
+        return _context.Knjige.GetAll().Where(k => !k.AutoriIds.Contains(autorId)).ToList();
+    }
+
+    public void DodajKnjigu(int autorId, int knjigaId)
+    {
+        if (_context.Autori.GetById(autorId) == null)
+        {
+            throw new ValidacijaException($"Autor sa ID-jem {autorId} ne postoji.");
+        }
+        Knjiga? knjiga = _context.Knjige.GetById(knjigaId);
+        if (knjiga == null)
+        {
+            throw new ValidacijaException($"Knjiga sa ID-jem {knjigaId} ne postoji.");
+        }
+        if (knjiga.AutoriIds.Contains(autorId))
+        {
+            throw new ValidacijaException($"Autor je već naveden kao autor knjige \"{knjiga.Naziv}\".");
+        }
+
+        knjiga.AutoriIds.Add(autorId);
+        _context.Knjige.Save();
+        _context.PoveziEntitete();
+    }
+
+    public void UkloniKnjigu(int autorId, int knjigaId)
+    {
+        Knjiga? knjiga = _context.Knjige.GetById(knjigaId);
+        if (knjiga == null)
+        {
+            throw new ValidacijaException($"Knjiga sa ID-jem {knjigaId} ne postoji.");
+        }
+        if (!knjiga.AutoriIds.Remove(autorId))
+        {
+            throw new ValidacijaException($"Autor nije naveden kao autor knjige \"{knjiga.Naziv}\".");
+        }
+        _context.Knjige.Save();
+        _context.PoveziEntitete();
+    }
+
     public List<string> GetPosledicaBrisanja(int id)
     {
         List<string> posledice = new List<string>();
