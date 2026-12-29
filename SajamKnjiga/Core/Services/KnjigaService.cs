@@ -26,6 +26,11 @@ public class KnjigaService
         return _context.Knjige.GetById(id);
     }
 
+    public List<Knjiga> Pretrazi(string? upit)
+    {
+        return Pretraga.FiltrirajKnjige(_context.Knjige.GetAll(), upit);
+    }
+
     public bool JeIsbnZauzet(string isbn, int izuzmiId = 0)
     {
         Knjiga? postojeca = _context.Knjige.GetByIsbn(isbn);

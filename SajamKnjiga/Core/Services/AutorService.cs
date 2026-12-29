@@ -24,6 +24,11 @@ public class AutorService
         return _context.Autori.GetById(id);
     }
 
+    public List<Autor> Pretrazi(string? upit)
+    {
+        return Pretraga.FiltrirajAutore(_context.Autori.GetAll(), upit);
+    }
+
     public bool JeBrojLicneKarteZauzet(string brojLicneKarte, int izuzmiId = 0)
     {
         Autor? postojeci = _context.Autori.GetByBrojLicneKarte(brojLicneKarte);

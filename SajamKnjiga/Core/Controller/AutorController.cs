@@ -2,6 +2,7 @@ using SajamKnjiga.Core.DAO;
 using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Observer;
 using SajamKnjiga.Core.Services;
+using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.Core.Controller;
 
@@ -26,6 +27,16 @@ public class AutorController
     public Autor? GetById(int id)
     {
         return _autorService.GetById(id);
+    }
+
+    public List<Autor> Pretrazi(string? upit)
+    {
+        return _autorService.Pretrazi(upit);
+    }
+
+    public List<Autor> Pretrazi(IEnumerable<Autor> izvor, string? upit)
+    {
+        return Pretraga.FiltrirajAutore(izvor, upit);
     }
 
     public bool JeBrojLicneKarteZauzet(string brojLicneKarte, int izuzmiId = 0)
