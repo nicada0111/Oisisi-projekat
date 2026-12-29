@@ -70,6 +70,8 @@ public class KnjigaDTO : OsnovniDTO
     
     public Func<string, bool>? JeIsbnZauzet { get; set; }
 
+    public string AutoriTekst { get; private set; } = string.Empty;
+
     public KnjigaDTO()
     {
     }
@@ -85,6 +87,7 @@ public class KnjigaDTO : OsnovniDTO
         _brojStrana = knjiga.BrojStrana.ToString();
         _autoriIds = new List<int>(knjiga.AutoriIds);
         _izdavacId = knjiga.IzdavacId;
+        AutoriTekst = string.Join(", ", knjiga.Autori.Select(a => a.ImePrezime));
     }
 
 

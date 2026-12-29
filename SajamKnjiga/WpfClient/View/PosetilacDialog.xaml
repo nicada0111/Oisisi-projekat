@@ -133,14 +133,24 @@
 
         
         <TabItem x:Name="tabZelje" Header="Želje">
-            <DataGrid x:Name="dgZelje" Margin="8" AutoGenerateColumns="False" IsReadOnly="True"
-                      CanUserAddRows="False" CanUserDeleteRows="False" ItemsSource="{Binding Zelje}">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="ISBN" Binding="{Binding Isbn}" Width="*" />
-                    <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*" />
-                    <DataGridTextColumn Header="Cena" Binding="{Binding Cena}" Width="*" />
-                </DataGrid.Columns>
-            </DataGrid>
+            <DockPanel Margin="8" Width="720" Height="380">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button x:Name="btnDodajZelju" Content="Dodaj" Width="90" Margin="0,0,6,0" IsEnabled="False" />
+                    <Button x:Name="btnObrisiZelju" Content="Obriši" Width="90" Margin="0,0,6,0" IsEnabled="False" />
+                    <Button x:Name="btnKupovina" Content="Kupovina" Width="90" IsEnabled="False" />
+                </StackPanel>
+                <DataGrid x:Name="dgZelje" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="220"
+                          SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
+                          ItemsSource="{Binding Zelje}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ISBN" Binding="{Binding Isbn}" Width="*" />
+                        <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*" />
+                        <DataGridTextColumn Header="Autori" Binding="{Binding AutoriTekst}" Width="2*" />
+                        <DataGridTextColumn Header="Žanr" Binding="{Binding Zanr}" Width="*" />
+                        <DataGridTextColumn Header="Cena" Binding="{Binding Cena}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
         </TabItem>
     </TabControl>
 </Window>
