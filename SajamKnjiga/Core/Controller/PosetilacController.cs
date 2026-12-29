@@ -140,10 +140,12 @@ public class PosetilacController
     public void Subscribe(IObserver observer)
     {
         _context.Posetioci.Subject.Subscribe(observer);
+        _context.Kupovine.Subject.Subscribe(observer);
     }
 
     public void Unsubscribe(IObserver observer)
     {
         _context.Posetioci.Subject.Unsubscribe(observer);
+        _context.Kupovine.Subject.Unsubscribe(observer);
     }
 }
