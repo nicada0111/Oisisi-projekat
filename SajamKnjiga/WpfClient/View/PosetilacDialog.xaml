@@ -108,15 +108,27 @@
 
         
         <TabItem x:Name="tabKupljene" Header="Kupljene">
-            <DataGrid x:Name="dgKupljene" Margin="8" AutoGenerateColumns="False" IsReadOnly="True"
-                      CanUserAddRows="False" CanUserDeleteRows="False" ItemsSource="{Binding Kupljene}">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Knjiga" Binding="{Binding NazivKnjige}" Width="2*" />
-                    <DataGridTextColumn Header="Datum kupovine" Binding="{Binding DatumKupovine, StringFormat=dd.MM.yyyy}" Width="*" />
-                    <DataGridTextColumn Header="Ocena" Binding="{Binding Ocena}" Width="*" />
-                    <DataGridTextColumn Header="Komentar" Binding="{Binding Komentar}" Width="2*" />
-                </DataGrid.Columns>
-            </DataGrid>
+            <DockPanel Margin="8" Width="720" Height="380">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button x:Name="btnPonistiKupovinu" Content="Poništi kupovinu" Padding="10,2" IsEnabled="False" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,6,0,0">
+                    <TextBlock x:Name="tbProsecnaOcena" HorizontalAlignment="Right" />
+                    <TextBlock x:Name="tbUkupnaPotrosnja" HorizontalAlignment="Right" FontWeight="SemiBold" />
+                </StackPanel>
+                <DataGrid x:Name="dgKupljene" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="220"
+                          SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
+                          ItemsSource="{Binding Kupljene}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ISBN" Binding="{Binding Isbn}" Width="*" />
+                        <DataGridTextColumn Header="Knjiga" Binding="{Binding NazivKnjige}" Width="2*" />
+                        <DataGridTextColumn Header="Cena" Binding="{Binding Cena}" Width="*" />
+                        <DataGridTextColumn Header="Datum kupovine" Binding="{Binding DatumKupovine, StringFormat=dd.MM.yyyy}" Width="*" />
+                        <DataGridTextColumn Header="Ocena" Binding="{Binding Ocena}" Width="*" />
+                        <DataGridTextColumn Header="Komentar" Binding="{Binding Komentar}" Width="2*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
         </TabItem>
 
         

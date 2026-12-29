@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Windows;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Models;
@@ -16,9 +18,9 @@ public partial class PosetilacDialog : Window
 
     public List<string> Statusi { get; } = new List<string> { PosetilacDTO.StatusRedovan, PosetilacDTO.StatusVip };
 
-    public List<KupovinaDTO> Kupljene { get; } = new List<KupovinaDTO>();
+    public ObservableCollection<KupovinaDTO> Kupljene { get; } = new ObservableCollection<KupovinaDTO>();
 
-    public List<KnjigaDTO> Zelje { get; } = new List<KnjigaDTO>();
+    public ObservableCollection<KnjigaDTO> Zelje { get; } = new ObservableCollection<KnjigaDTO>();
 
     public PosetilacDialog(PosetilacController posetilacController, Posetilac? postojeci = null)
     {
@@ -32,14 +34,7 @@ public partial class PosetilacDialog : Window
         if (postojeci != null)
         {
             Title = "Izmena posetioca";
-            foreach (Kupovina kupovina in postojeci.Kupovine)
-            {
-                Kupljene.Add(new KupovinaDTO(kupovina));
-            }
-            foreach (Knjiga knjiga in postojeci.ListaZelja)
-            {
-                Zelje.Add(new KnjigaDTO(knjiga));
-            }
+            OsveziListe();
         }
         else
         {
@@ -49,6 +44,32 @@ public partial class PosetilacDialog : Window
         Posetilac.JeBrojClanskeKarteZauzet = broj => _posetilacController.JeBrojClanskeKarteZauzet(broj, Posetilac.Id);
 
         DataContext = this;
+    }
+
+    private void OsveziListe()
+    {
+        Posetilac? posetilac = _posetilacController.GetById(Posetilac.Id);
+        if (posetilac == null)
+        {
+            return;
+        }
+
+        Kupljene.Clear();
+        foreach (Kupovina kupovina in posetilac.Kupovine)
+        {
+            Kupljene.Add(new KupovinaDTO(kupovina));
+        }
+
+        Zelje.Clear();
+        foreach (Knjiga knjiga in posetilac.ListaZelja)
+        {
+            Zelje.Add(new KnjigaDTO(knjiga));
+        }
+
+        Posetilac.ListaZeljaIds = new List<int>(posetilac.ListaZeljaIds);
+
+        tbProsecnaOcena.Text = "Prosečna ocena: " + posetilac.ProsecnaOcena.ToString("0.00", CultureInfo.InvariantCulture);
+        tbUkupnaPotrosnja.Text = "Ukupna potrošnja: " + posetilac.UkupnaPotrosnja.ToString("0.00", CultureInfo.InvariantCulture) + " din";
     }
 
     private void Potvrdi_Click(object sender, RoutedEventArgs e)
