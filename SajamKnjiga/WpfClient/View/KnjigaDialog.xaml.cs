@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Utils;
@@ -40,28 +39,46 @@ public partial class KnjigaDialog : Window
         if (_izmena)
         {
             Title = "Izmena knjige";
-           
-            Loaded += (sender, e) => OznaciAutoreKnjige();
         }
         Knjiga.JeIsbnZauzet = isbn => _knjigaController.JeIsbnZauzet(isbn, Knjiga.Id);
+        OsveziAutora();
 
         
         DataContext = this;
     }
 
-    private void OznaciAutoreKnjige()
+    private void OsveziAutora()
     {
-        List<int> autoriKnjige = new List<int>(Knjiga.AutoriIds);
-        foreach (AutorDTO autor in Autori.Where(a => autoriKnjige.Contains(a.Id)))
-        {
-            lbAutori.SelectedItems.Add(autor);
-        }
+        bool imaAutora = Knjiga.AutoriIds.Count > 0;
+        btnDodajAutora.IsEnabled = !imaAutora;
+        btnUkloniAutora.IsEnabled = imaAutora;
     }
 
-    
-    private void AutoriPromenjeni(object sender, SelectionChangedEventArgs e)
+    private void DodajAutora_Click(object sender, RoutedEventArgs e)
     {
-        Knjiga.AutoriIds = lbAutori.SelectedItems.Cast<AutorDTO>().Select(a => a.Id).ToList();
+        IzborAutoraDialog dijalog = new IzborAutoraDialog(Autori) { Owner = this };
+        if (dijalog.ShowDialog() != true || dijalog.IzabraniAutor == null)
+        {
+            return;
+        }
+        AutorDTO autor = dijalog.IzabraniAutor;
+        Knjiga.PostaviAutore(new List<int> { autor.Id }, autor.ImePrezime);
+        OsveziAutora();
+    }
+
+    private void UkloniAutora_Click(object sender, RoutedEventArgs e)
+    {
+        if (Knjiga.AutoriIds.Count == 0)
+        {
+            return;
+        }
+        string poruka = $"Da li želite da uklonite autora {Knjiga.AutoriTekst} sa knjige?";
+        if (!PotvrdaDialog.Pitaj(this, "Uklanjanje autora sa knjige", poruka))
+        {
+            return;
+        }
+        Knjiga.PostaviAutore(new List<int>(), string.Empty);
+        OsveziAutora();
     }
 
     private void Potvrdi_Click(object sender, RoutedEventArgs e)

@@ -91,6 +91,13 @@ public class KnjigaDTO : OsnovniDTO
     }
 
 
+    public void PostaviAutore(List<int> autoriIds, string autoriTekst)
+    {
+        AutoriTekst = autoriTekst;
+        AutoriIds = autoriIds;
+        OnPropertyChanged(nameof(AutoriTekst));
+    }
+
     public Knjiga ToKnjiga()
     {
         PokusajDecimalni(Cena, out decimal cena);
@@ -136,7 +143,9 @@ public class KnjigaDTO : OsnovniDTO
                 }
                 return PokusajDecimalni(Cena, out decimal cena) && cena > 0 ? null : "Unesite cenu veću od nule (npr. 1299.50).";
             case nameof(BrojStrana): return ProveriCeoBroj(BrojStrana, 1, 100000);
-            case nameof(AutoriIds): return AutoriIds.Count == 0 ? "Izaberite bar jednog autora." : null;
+            case nameof(AutoriIds):
+            case nameof(AutoriTekst):
+                return AutoriIds.Count == 0 ? "Dodajte autora knjige." : null;
             default: return null;
         }
     }

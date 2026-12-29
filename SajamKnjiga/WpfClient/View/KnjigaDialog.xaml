@@ -20,6 +20,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <Label Grid.Row="0" Grid.Column="0" Content="ISBN *" />
                     <TextBox Grid.Row="0" Grid.Column="1" Margin="0,3,0,16"
@@ -48,21 +49,23 @@
 
                     
                     <Label Grid.Row="6" Grid.Column="0" Content="Izdavač" />
-                    <ComboBox Grid.Row="6" Grid.Column="1" Margin="0,3"
+                    <ComboBox Grid.Row="6" Grid.Column="1" Margin="0,3,0,16"
                               ItemsSource="{Binding Izdavaci}" DisplayMemberPath="Naziv"
                               SelectedValuePath="Id" SelectedValue="{Binding Knjiga.IzdavacId}" />
-                </Grid>
-            </GroupBox>
 
-            <GroupBox Header="Autori *" Padding="8" Margin="12,0,0,0" Width="240" VerticalAlignment="Top">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="Označite jednog ili više autora (bar jedan je obavezan)."
-                               TextWrapping="Wrap" Margin="0,0,0,6" />
-                    
-                    <ListBox x:Name="lbAutori" Height="300" SelectionMode="Multiple"
-                             ItemsSource="{Binding Autori}" DisplayMemberPath="ImePrezime"
-                             SelectionChanged="AutoriPromenjeni" />
-                </DockPanel>
+                    <Label Grid.Row="7" Grid.Column="0" Content="Autor *" />
+                    <DockPanel Grid.Row="7" Grid.Column="1" Margin="0,3,0,16">
+                        <Button x:Name="btnUkloniAutora" DockPanel.Dock="Right" Content="–" Width="26" Margin="4,0,0,0"
+                                ToolTip="Ukloni autora sa knjige" ToolTipService.ShowOnDisabled="True" IsEnabled="False"
+                                Click="UkloniAutora_Click" />
+                        <Button x:Name="btnDodajAutora" DockPanel.Dock="Right" Content="+" Width="26" Margin="4,0,0,0"
+                                ToolTip="Dodaj autora na knjigu" ToolTipService.ShowOnDisabled="True"
+                                Click="DodajAutora_Click" />
+                        <TextBox x:Name="tbAutor" IsReadOnly="True" Background="WhiteSmoke"
+                                 Text="{Binding Knjiga.AutoriTekst, Mode=OneWay, ValidatesOnDataErrors=True}"
+                                 Validation.ErrorTemplate="{StaticResource ValidacioniSablon}" />
+                    </DockPanel>
+                </Grid>
             </GroupBox>
         </StackPanel>
 
