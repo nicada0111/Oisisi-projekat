@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Models;
@@ -12,6 +13,8 @@ public partial class AutorDialog : Window
 
     public AutorDTO Autor { get; }
 
+    public ObservableCollection<KnjigaDTO> Knjige { get; } = new ObservableCollection<KnjigaDTO>();
+
     public AutorDialog(AutorController autorController, Autor? postojeci = null)
     {
         InitializeComponent();
@@ -22,9 +25,28 @@ public partial class AutorDialog : Window
         if (_izmena)
         {
             Title = "Izmena autora";
+            OsveziKnjige();
+        }
+        else
+        {
+            tabKnjige.Visibility = Visibility.Collapsed;
         }
         Autor.JeBrojLicneKarteZauzet = broj => _autorController.JeBrojLicneKarteZauzet(broj, Autor.Id);
         DataContext = this;
+    }
+
+    private void OsveziKnjige()
+    {
+        Autor? autor = _autorController.GetById(Autor.Id);
+        Knjige.Clear();
+        if (autor == null)
+        {
+            return;
+        }
+        foreach (Knjiga knjiga in autor.Knjige)
+        {
+            Knjige.Add(new KnjigaDTO(knjiga));
+        }
     }
 
     private void Potvrdi_Click(object sender, RoutedEventArgs e)
