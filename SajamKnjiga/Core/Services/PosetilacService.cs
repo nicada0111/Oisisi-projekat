@@ -26,6 +26,11 @@ public class PosetilacService
     }
 
 
+    public List<Posetilac> Pretrazi(string? upit)
+    {
+        return Pretraga.FiltrirajPosetioce(_context.Posetioci.GetAll(), upit);
+    }
+
     public bool JeBrojClanskeKarteZauzet(string brojClanskeKarte, int izuzmiId = 0)
     {
         Posetilac? postojeci = _context.Posetioci.GetByBrojClanskeKarte(brojClanskeKarte);
