@@ -49,6 +49,41 @@ public partial class AutorDialog : Window
         }
     }
 
+    private void DodajKnjigu_Click(object sender, RoutedEventArgs e)
+    {
+        List<Knjiga> knjige = _autorController.GetKnjigeKojeNisuAutorove(Autor.Id);
+        if (knjige.Count == 0)
+        {
+            MessageBox.Show(this, "Nema knjiga koje se mogu dodati ovom autoru.", "Dodaj knjigu",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        IzborKnjigeDialog dijalog = new IzborKnjigeDialog("Dodaj knjigu",
+            $"Izaberite knjigu koju želite da dodate autoru {Autor.Ime} {Autor.Prezime}.", "Potvrdi", knjige)
+        {
+            Owner = this
+        };
+        if (dijalog.ShowDialog() != true || dijalog.IzabranaKnjigaId == null)
+        {
+            return;
+        }
+        int knjigaId = dijalog.IzabranaKnjigaId.Value;
+        Izvrsi(() => _autorController.DodajKnjigu(Autor.Id, knjigaId));
+    }
+
+    private void Izvrsi(Action akcija)
+    {
+        try
+        {
+            akcija();
+        }
+        catch (ValidacijaException ex)
+        {
+            MessageBox.Show(this, ex.Message, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        OsveziKnjige();
+    }
+
     private void Potvrdi_Click(object sender, RoutedEventArgs e)
     {
         if (!Autor.IsValid)

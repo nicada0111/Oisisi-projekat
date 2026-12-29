@@ -86,6 +86,16 @@ public class AutorController
             throw;
         }
     }
+    public List<Knjiga> GetKnjigeKojeNisuAutorove(int autorId)
+    {
+        return _autorService.GetKnjigeKojeNisuAutorove(autorId);
+    }
+
+    public void DodajKnjigu(int autorId, int knjigaId)
+    {
+        _autorService.DodajKnjigu(autorId, knjigaId);
+    }
+
     public List<string> GetPosledicaBrisanja(int id)
     {
         return _autorService.GetPosledicaBrisanja(id);

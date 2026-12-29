@@ -101,7 +101,8 @@
         <TabItem x:Name="tabKnjige" Header="Knjige">
             <DockPanel Margin="8" Width="680" Height="400">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-                    <Button x:Name="btnDodajKnjigu" Content="Dodaj knjigu" Padding="10,2" Margin="0,0,6,0" IsEnabled="False" />
+                    <Button x:Name="btnDodajKnjigu" Content="Dodaj knjigu" Padding="10,2" Margin="0,0,6,0"
+                            Click="DodajKnjigu_Click" />
                     <Button x:Name="btnUkloniKnjigu" Content="Ukloni knjigu" Padding="10,2" IsEnabled="False" />
                 </StackPanel>
                 <DataGrid x:Name="dgKnjige" AutoGenerateColumns="False" IsReadOnly="True"
