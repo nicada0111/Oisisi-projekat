@@ -137,12 +137,13 @@
             <DockPanel Margin="8" Width="720" Height="380">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
                     <Button x:Name="btnDodajZelju" Content="Dodaj" Width="90" Margin="0,0,6,0" Click="DodajZelju_Click" />
-                    <Button x:Name="btnObrisiZelju" Content="Obriši" Width="90" Margin="0,0,6,0" IsEnabled="False" />
-                    <Button x:Name="btnKupovina" Content="Kupovina" Width="90" IsEnabled="False" />
+                    <Button x:Name="btnObrisiZelju" Content="Obriši" Width="90" Margin="0,0,6,0" IsEnabled="False"
+                            Click="ObrisiZelju_Click" />
+                    <Button x:Name="btnKupovina" Content="Kupovina" Width="90" IsEnabled="False" Click="Kupovina_Click" />
                 </StackPanel>
                 <DataGrid x:Name="dgZelje" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="220"
                           SelectionMode="Single" CanUserAddRows="False" CanUserDeleteRows="False"
-                          ItemsSource="{Binding Zelje}">
+                          ItemsSource="{Binding Zelje}" SelectionChanged="Zelje_SelectionChanged">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ISBN" Binding="{Binding Isbn}" Width="*" />
                         <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*" />
