@@ -136,7 +136,7 @@
         <TabItem x:Name="tabZelje" Header="Želje">
             <DockPanel Margin="8" Width="720" Height="380">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-                    <Button x:Name="btnDodajZelju" Content="Dodaj" Width="90" Margin="0,0,6,0" IsEnabled="False" />
+                    <Button x:Name="btnDodajZelju" Content="Dodaj" Width="90" Margin="0,0,6,0" Click="DodajZelju_Click" />
                     <Button x:Name="btnObrisiZelju" Content="Obriši" Width="90" Margin="0,0,6,0" IsEnabled="False" />
                     <Button x:Name="btnKupovina" Content="Kupovina" Width="90" IsEnabled="False" />
                 </StackPanel>

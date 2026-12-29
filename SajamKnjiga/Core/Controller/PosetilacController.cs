@@ -100,6 +100,16 @@ public class PosetilacController
         _posetilacService.Obrisi(id);
     }
 
+    public List<Knjiga> GetKnjigeZaListuZelja(int posetilacId)
+    {
+        return _posetilacService.GetKnjigeZaListuZelja(posetilacId);
+    }
+
+    public void DodajNaListuZelja(int posetilacId, int knjigaId)
+    {
+        _posetilacService.DodajNaListuZelja(posetilacId, knjigaId);
+    }
+
     public void PonistiKupovinu(int kupovinaId)
     {
         _kupovinaService.Ponisti(kupovinaId);

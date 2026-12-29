@@ -93,6 +93,26 @@ public partial class PosetilacDialog : Window
         Izvrsi(() => _posetilacController.PonistiKupovinu(kupovina.Id));
     }
 
+    private void DodajZelju_Click(object sender, RoutedEventArgs e)
+    {
+        List<Knjiga> knjige = _posetilacController.GetKnjigeZaListuZelja(Posetilac.Id);
+        if (knjige.Count == 0)
+        {
+            MessageBox.Show(this, "Nema knjiga koje se mogu dodati na listu želja ovog posetioca.", "Lista želja",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        IzborKnjigeDialog dijalog = new IzborKnjigeDialog("Dodavanje knjige na listu želja",
+            $"Izaberite knjigu koju posetilac {Posetilac.Ime} {Posetilac.Prezime} želi da doda na listu želja.",
+            "Dodaj", knjige) { Owner = this };
+        if (dijalog.ShowDialog() != true || dijalog.IzabranaKnjigaId == null)
+        {
+            return;
+        }
+        int knjigaId = dijalog.IzabranaKnjigaId.Value;
+        Izvrsi(() => _posetilacController.DodajNaListuZelja(Posetilac.Id, knjigaId));
+    }
+
     private void Izvrsi(Action akcija)
     {
         try
