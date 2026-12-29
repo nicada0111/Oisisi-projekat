@@ -29,6 +29,8 @@ public partial class GlavniProzor : Window, IObserver
     private readonly StranicenaLista<Posetilac> _stranePosetilaca = new StranicenaLista<Posetilac>();
     private string _upitAutora = string.Empty;
     private string _upitKnjiga = string.Empty;
+    private readonly StranicenaLista<Autor> _straneAutora = new StranicenaLista<Autor>();
+    private readonly StranicenaLista<Knjiga> _straneKnjiga = new StranicenaLista<Knjiga>();
 
     public GlavniProzor(Kontroleri kontroleri)
     {
@@ -122,20 +124,96 @@ public partial class GlavniProzor : Window, IObserver
 
     private void OsveziAutore()
     {
+        _straneAutora.Postavi(_kontroleri.Autori.Pretrazi(_upitAutora));
         Autori.Clear();
-        foreach (Autor autor in _kontroleri.Autori.Pretrazi(_upitAutora))
+        foreach (Autor autor in _straneAutora.TrenutnaStrana())
         {
             Autori.Add(new AutorDTO(autor));
         }
+        PrikaziStranicenje(dgAutori, _straneAutora, tbStranaAutora, btnPrethodnaAutori, btnSledecaAutori);
     }
 
     private void OsveziKnjige()
     {
+        _straneKnjiga.Postavi(_kontroleri.Knjige.Pretrazi(_upitKnjiga));
         Knjige.Clear();
-        foreach (Knjiga knjiga in _kontroleri.Knjige.Pretrazi(_upitKnjiga))
+        foreach (Knjiga knjiga in _straneKnjiga.TrenutnaStrana())
         {
             Knjige.Add(new KnjigaDTO(knjiga));
         }
+        PrikaziStranicenje(dgKnjige, _straneKnjiga, tbStranaKnjiga, btnPrethodnaKnjige, btnSledecaKnjige);
+    }
+
+    private void SortiranjeAutora(object sender, DataGridSortingEventArgs e)
+    {
+        e.Handled = true;
+        Func<Autor, object>? kljuc = KljucSortiranjaAutora(e.Column.SortMemberPath);
+        if (kljuc == null)
+        {
+            return;
+        }
+        _straneAutora.SortirajPo(e.Column.SortMemberPath, kljuc);
+        OsveziAutore();
+    }
+
+    private static Func<Autor, object>? KljucSortiranjaAutora(string kolona)
+    {
+        switch (kolona)
+        {
+            case nameof(AutorDTO.Ime): return a => a.Ime;
+            case nameof(AutorDTO.Prezime): return a => a.Prezime;
+            case nameof(AutorDTO.Email): return a => a.Email;
+            default: return null;
+        }
+    }
+
+    private void SortiranjeKnjiga(object sender, DataGridSortingEventArgs e)
+    {
+        e.Handled = true;
+        Func<Knjiga, object>? kljuc = KljucSortiranjaKnjiga(e.Column.SortMemberPath);
+        if (kljuc == null)
+        {
+            return;
+        }
+        _straneKnjiga.SortirajPo(e.Column.SortMemberPath, kljuc);
+        OsveziKnjige();
+    }
+
+    private static Func<Knjiga, object>? KljucSortiranjaKnjiga(string kolona)
+    {
+        switch (kolona)
+        {
+            case nameof(KnjigaDTO.Isbn): return k => Formati.PrirodniKljuc(k.Isbn);
+            case nameof(KnjigaDTO.Naziv): return k => k.Naziv;
+            case nameof(KnjigaDTO.Cena): return k => k.Cena;
+            case nameof(KnjigaDTO.GodinaIzdanja): return k => k.GodinaIzdanja;
+            case nameof(KnjigaDTO.Zanr): return k => k.Zanr;
+            default: return null;
+        }
+    }
+
+    private void PrethodnaAutori_Click(object sender, RoutedEventArgs e)
+    {
+        _straneAutora.Prethodna();
+        OsveziAutore();
+    }
+
+    private void SledecaAutori_Click(object sender, RoutedEventArgs e)
+    {
+        _straneAutora.Sledeca();
+        OsveziAutore();
+    }
+
+    private void PrethodnaKnjige_Click(object sender, RoutedEventArgs e)
+    {
+        _straneKnjiga.Prethodna();
+        OsveziKnjige();
+    }
+
+    private void SledecaKnjige_Click(object sender, RoutedEventArgs e)
+    {
+        _straneKnjiga.Sledeca();
+        OsveziKnjige();
     }
 
 
@@ -355,6 +433,7 @@ public partial class GlavniProzor : Window, IObserver
                 break;
             case Tab.Autori:
                 _upitAutora = upit;
+                _straneAutora.PrvaStrana();
                 OsveziAutore();
                 if (Autori.Count == 0 && upit.Length > 0)
                 {
@@ -365,6 +444,7 @@ public partial class GlavniProzor : Window, IObserver
                 break;
             case Tab.Knjige:
                 _upitKnjiga = upit;
+                _straneKnjiga.PrvaStrana();
                 OsveziKnjige();
                 if (Knjige.Count == 0 && upit.Length > 0)
                 {
