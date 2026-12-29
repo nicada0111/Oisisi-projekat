@@ -89,7 +89,8 @@
                 </Button>
                 <Separator />
                 <TextBox x:Name="tbPretraga" Width="220" Margin="4,0,0,0" VerticalAlignment="Center"
-                         ToolTip="Kriterijum pretrage aktivne tabele" />
+                         ToolTip="Kriterijum pretrage aktivne tabele (reči se odvajaju zarezom)"
+                         KeyDown="Pretraga_KeyDown" />
                 <Button Command="{x:Static local:Komande.Pretrazi}" ToolTip="Pretraži aktivnu tabelu (Ctrl+F)">
                     <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE721;" />
                 </Button>

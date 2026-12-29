@@ -2,6 +2,7 @@ using SajamKnjiga.Core.DAO;
 using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Observer;
 using SajamKnjiga.Core.Services;
+using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.Core.Controller;
 
@@ -29,6 +30,16 @@ public class PosetilacController
     public Posetilac? GetById(int id)
     {
         return _posetilacService.GetById(id);
+    }
+
+    public List<Posetilac> Pretrazi(string? upit)
+    {
+        return _posetilacService.Pretrazi(upit);
+    }
+
+    public List<Posetilac> Pretrazi(IEnumerable<Posetilac> posetioci, string? upit)
+    {
+        return Pretraga.FiltrirajPosetioce(posetioci, upit);
     }
 
     public bool JeBrojClanskeKarteZauzet(string brojClanskeKarte, int izuzmiId = 0)
