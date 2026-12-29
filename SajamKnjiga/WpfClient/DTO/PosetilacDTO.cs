@@ -1,3 +1,4 @@
+using System.Globalization;
 using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Utils;
 
@@ -104,6 +105,8 @@ public class PosetilacDTO : OsnovniDTO
 
     public string AdresaTekst => $"{Ulica} {Broj}, {Grad}, {Drzava}";
 
+    public string ProsecnaOcena { get; } = string.Empty;
+
     public PosetilacDTO()
     {
     }
@@ -121,6 +124,7 @@ public class PosetilacDTO : OsnovniDTO
         _email = posetilac.Email;
         _trenutnaGodinaClanstva = posetilac.TrenutnaGodinaClanstva.ToString();
         _statusTekst = posetilac.Status == StatusPosetioca.V ? StatusVip : StatusRedovan;
+        ProsecnaOcena = posetilac.ProsecnaOcena.ToString("0.00", CultureInfo.InvariantCulture);
         if (posetilac.Adresa != null)
         {
             _ulica = posetilac.Adresa.Ulica;

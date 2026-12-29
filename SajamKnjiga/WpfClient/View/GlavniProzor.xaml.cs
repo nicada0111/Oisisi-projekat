@@ -26,6 +26,7 @@ public partial class GlavniProzor : Window, IObserver
     public KnjigaDTO? IzabranaKnjiga { get; set; }
     private readonly DispatcherTimer _sat = new DispatcherTimer();
     private string _upitPosetilaca = string.Empty;
+    private readonly StranicenaLista<Posetilac> _stranePosetilaca = new StranicenaLista<Posetilac>();
     private string _upitAutora = string.Empty;
     private string _upitKnjiga = string.Empty;
 
@@ -60,11 +61,63 @@ public partial class GlavniProzor : Window, IObserver
 
     private void OsveziPosetioce()
     {
+        _stranePosetilaca.Postavi(_kontroleri.Posetioci.Pretrazi(_upitPosetilaca));
         Posetioci.Clear();
-        foreach (Posetilac posetilac in _kontroleri.Posetioci.Pretrazi(_upitPosetilaca))
+        foreach (Posetilac posetilac in _stranePosetilaca.TrenutnaStrana())
         {
             Posetioci.Add(new PosetilacDTO(posetilac));
         }
+        PrikaziStranicenje(dgPosetioci, _stranePosetilaca, tbStranaPosetilaca, btnPrethodnaPosetioci, btnSledecaPosetioci);
+    }
+
+    private static void PrikaziStranicenje<T>(DataGrid tabela, StranicenaLista<T> lista, TextBlock tekst,
+        Button prethodna, Button sledeca)
+    {
+        foreach (DataGridColumn kolona in tabela.Columns)
+        {
+            kolona.SortDirection = kolona.SortMemberPath == lista.KolonaSortiranja ? lista.Smer : null;
+        }
+        tekst.Text = $"Strana {lista.Strana} od {lista.BrojStrana} (ukupno: {lista.UkupnoStavki})";
+        prethodna.IsEnabled = lista.ImaPrethodnu;
+        sledeca.IsEnabled = lista.ImaSledecu;
+    }
+
+    private void SortiranjePosetilaca(object sender, DataGridSortingEventArgs e)
+    {
+        e.Handled = true;
+        Func<Posetilac, object>? kljuc = KljucSortiranjaPosetilaca(e.Column.SortMemberPath);
+        if (kljuc == null)
+        {
+            return;
+        }
+        _stranePosetilaca.SortirajPo(e.Column.SortMemberPath, kljuc);
+        OsveziPosetioce();
+    }
+
+    private static Func<Posetilac, object>? KljucSortiranjaPosetilaca(string kolona)
+    {
+        switch (kolona)
+        {
+            case nameof(PosetilacDTO.BrojClanskeKarte): return p => Formati.PrirodniKljuc(p.BrojClanskeKarte);
+            case nameof(PosetilacDTO.Ime): return p => p.Ime;
+            case nameof(PosetilacDTO.Prezime): return p => p.Prezime;
+            case nameof(PosetilacDTO.TrenutnaGodinaClanstva): return p => p.TrenutnaGodinaClanstva;
+            case nameof(PosetilacDTO.StatusTekst): return p => p.Status.ToString();
+            case nameof(PosetilacDTO.ProsecnaOcena): return p => p.ProsecnaOcena;
+            default: return null;
+        }
+    }
+
+    private void PrethodnaPosetioci_Click(object sender, RoutedEventArgs e)
+    {
+        _stranePosetilaca.Prethodna();
+        OsveziPosetioce();
+    }
+
+    private void SledecaPosetioci_Click(object sender, RoutedEventArgs e)
+    {
+        _stranePosetilaca.Sledeca();
+        OsveziPosetioce();
     }
 
     private void OsveziAutore()
@@ -291,6 +344,7 @@ public partial class GlavniProzor : Window, IObserver
         {
             case Tab.Posetioci:
                 _upitPosetilaca = upit;
+                _stranePosetilaca.PrvaStrana();
                 OsveziPosetioce();
                 if (Posetioci.Count == 0 && upit.Length > 0)
                 {

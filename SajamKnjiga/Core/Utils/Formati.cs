@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace SajamKnjiga.Core.Utils;
 
@@ -43,5 +44,10 @@ public static class Formati
         return tekst.Split(SeparatorListe, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Select(int.Parse)
                     .ToList();
+    }
+
+    public static string PrirodniKljuc(string tekst)
+    {
+        return Regex.Replace(tekst.Trim().ToUpperInvariant(), @"\d+", broj => broj.Value.PadLeft(10, '0'));
     }
 }
